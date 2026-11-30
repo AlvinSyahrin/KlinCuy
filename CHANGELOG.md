@@ -2,6 +2,11 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.0.2] - 2026-11-30
+
+### Branding & Icon Update
+- Updated `KlinCuy.ico` (7 resolutions: 16, 24, 32, 48, 64, 128, 256 px), `KlinCuy.png` (1024x1024 squircle), and `klincuy-wordmark.png` from the dedicated **KlinCuy App Logo Design** pack.
+
 ## [1.0.1] - 2026-11-30
 
 ### In-App GitHub Updater
