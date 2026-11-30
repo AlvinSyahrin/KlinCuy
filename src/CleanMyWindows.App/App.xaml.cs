@@ -105,6 +105,7 @@ public partial class App : Application
         // Core Safety & Secrets
         services.AddSingleton<ISafetyGuard, SafetyGuard>();
         services.AddSingleton<ISecretStore, DpapiSecretStore>();
+        services.AddSingleton<IAppUpdateService, AppUpdateService>();
 
         // App Services
         services.AddSingleton<AppSettingsService>();

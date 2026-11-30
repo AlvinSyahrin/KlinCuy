@@ -2,6 +2,21 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.0.1] - 2026-11-30
+
+### In-App GitHub Updater
+- Added `IAppUpdateService` and `AppUpdateService` to check GitHub Releases (`AlvinSyahrin/KlinCuy`), compare versions, download `KlinCuy-win-x64.zip`, verify its SHA-256 checksum, extract, and launch a background PowerShell updater script that replaces `KlinCuy.exe` and relaunches cleanly.
+- Added an **App Updates** card in **History & Settings** showing the current version, live update status, **Check for Updates** and **Download & Install Update** actions, download progress bar, and a direct **Open GitHub Releases** link.
+- Added a non-blocking startup update check in `MainWindow` (3 seconds after load, once per session) with a dismissible `InfoBar` banner when a newer release is available.
+
+### CI/CD Fix
+- Fixed `.github/workflows/ci-release.yml` by removing `-p:Platform=x64` from `dotnet build CleanMyWindows.sln -c Release --no-restore` so MSBuild no longer fails with `MSB4126` on the `Any CPU` solution configuration.
+
+### Code, UI & Memory Review Fixes (Carbon / Argon / Neon)
+- **Safety & Core**: Hardened `SafetyGuard` against extended/device path prefixes (`\\?\`, `\\.\`, `\??\`) and expanded protected Windows directories; fixed `ByteSize.Format(long.MinValue)` edge case and synchronized `ProcessRunner` output handling.
+- **Platform & Security**: Fixed handle and COM object leaks across `RegistryHelper`, `ElevationHelper`, `TasksAndServicesService`, `AutostartService`, `MalwareScannerService`, and `PerformanceOptimizerService`; improved persistence detection accuracy, protected `KlinCuy` and critical Windows processes, and hardened Gmail spam/attachment query safety.
+- **WinUI 3 Shell & Memory Hygiene**: Fixed theme-aware brush resolution in `RiskBadge` and `TreemapControl`, detached event handlers and timers on window/page teardown, fixed `CancellationTokenSource` re-entrancy and `DispatcherQueue` marshaling in `PageViewModelBase`, resolved tab toggle desyncs, and unified `InfoBar` severity binding across all pages.
+
 ## [1.0.0] - 2026-11-30
 
 ### Phase 1: Core Safety Layer & WinUI 3 Shell

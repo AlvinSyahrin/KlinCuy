@@ -228,7 +228,31 @@
                 BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
                 BorderThickness="1,1,0,0"
                 CornerRadius="8,0,0,0">
-                <Frame x:Name="ContentFrame" />
+                <Grid>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+
+                    <InfoBar
+                        x:Name="UpdateAvailableInfoBar"
+                        Grid.Row="0"
+                        Margin="16,12,16,0"
+                        Closed="OnUpdateInfoBarClosed"
+                        IsClosable="True"
+                        IsOpen="False"
+                        Severity="Informational"
+                        Title="Update available"
+                        Visibility="Collapsed">
+                        <InfoBar.ActionButton>
+                            <Button
+                                Click="OnOpenUpdateSettingsClick"
+                                Content="Open History &amp; Settings" />
+                        </InfoBar.ActionButton>
+                    </InfoBar>
+
+                    <Frame x:Name="ContentFrame" Grid.Row="1" />
+                </Grid>
             </Border>
         </NavigationView>
     </Grid>

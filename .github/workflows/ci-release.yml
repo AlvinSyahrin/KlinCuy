@@ -30,7 +30,7 @@ jobs:
         run: dotnet restore CleanMyWindows.sln
 
       - name: Build solution
-        run: dotnet build CleanMyWindows.sln -c Release -p:Platform=x64 --no-restore
+        run: dotnet build CleanMyWindows.sln -c Release --no-restore
 
       - name: Run unit tests
         run: dotnet test tests/CleanMyWindows.Core.Tests/CleanMyWindows.Core.Tests.csproj -c Release --no-build --verbosity normal

@@ -13,7 +13,7 @@
                 <TextBlock
                     Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                     Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Configure theme, Dry-Run safety, VirusTotal API key, registry .reg backups, and Quarantine Vault." />
+                    Text="Configure theme, Dry-Run safety, app updates, VirusTotal API key, registry .reg backups, and Quarantine Vault." />
             </StackPanel>
 
             <controls:DryRunBanner RequiresAdmin="True" />
@@ -86,6 +86,79 @@
                             Content="Create Restore Point"
                             Style="{StaticResource CmwActionButtonStyle}" />
                     </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- App Updates -->
+            <Border Style="{StaticResource CmwCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock
+                            Grid.Column="0"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            Text="App Updates" />
+                        <Border
+                            Grid.Column="1"
+                            Padding="10,4"
+                            VerticalAlignment="Center"
+                            Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                            BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                            BorderThickness="1"
+                            CornerRadius="4">
+                            <TextBlock
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                FontWeight="SemiBold"
+                                Text="{x:Bind ViewModel.CurrentVersionDisplay, Mode=OneWay}" />
+                        </Border>
+                    </Grid>
+
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="{x:Bind ViewModel.UpdateStatusMessage, Mode=OneWay}"
+                        TextWrapping="Wrap" />
+
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                        MaxLines="4"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.ReleaseNotesPreview, Mode=OneWay}"
+                        TextTrimming="CharacterEllipsis"
+                        TextWrapping="Wrap"
+                        Visibility="{x:Bind ViewModel.ReleaseNotesPreview, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
+
+                    <ProgressBar
+                        AutomationProperties.Name="Checking for updates"
+                        IsIndeterminate="True"
+                        Visibility="{x:Bind ViewModel.IsCheckingForUpdates, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <ProgressBar
+                        AutomationProperties.Name="Update download progress"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{x:Bind ViewModel.UpdateProgress, Mode=OneWay}"
+                        Visibility="{x:Bind ViewModel.IsDownloadingUpdate, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <Button
+                            Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
+                            Content="Check for Updates"
+                            Style="{StaticResource CmwActionButtonStyle}" />
+                        <Button
+                            Command="{x:Bind ViewModel.DownloadAndInstallUpdateCommand}"
+                            Content="Download &amp; Install Update"
+                            Style="{StaticResource CmwPrimaryButtonStyle}"
+                            Visibility="{x:Bind ViewModel.IsUpdateAvailable, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <HyperlinkButton
+                            VerticalAlignment="Center"
+                            AutomationProperties.Name="Open GitHub Releases"
+                            Command="{x:Bind ViewModel.OpenGitHubReleasesCommand}"
+                            Content="Open GitHub Releases" />
+                    </StackPanel>
                 </StackPanel>
             </Border>
 

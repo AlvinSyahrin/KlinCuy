@@ -1,7 +1,11 @@
 using CleanMyWindows.App.Services;
+using CleanMyWindows.App.ViewModels;
 using CleanMyWindows.App.Views;
+using CleanMyWindows.Core.Contracts;
 using CleanMyWindows.Core.Safety;
+using CleanMyWindows.Core.Utilities;
 using CleanMyWindows.Platform.Infrastructure;
+using Microsoft.Extensions.DependencyInjection;
 using Microsoft.UI;
 using Microsoft.UI.Composition.SystemBackdrops;
 using Microsoft.UI.Windowing;
@@ -20,7 +24,12 @@ public sealed partial class MainWindow : Window
     private readonly AppSettingsService _settingsService;
     private readonly NavigationService _navigationService;
     private readonly DialogService _dialogService;
+    private readonly IAppUpdateService _appUpdateService;
     private readonly AccessibilitySettings _accessibilitySettings = new();
+    private readonly object _updateCheckLock = new();
+    private CancellationTokenSource? _updateCheckCts;
+    private bool _hasStartedSessionUpdateCheck;
+    private bool _isWindowClosed;
     private bool _isUpdatingThemePicker;
 
     private static readonly Dictionary<string, Type> PageRoutes = new(StringComparer.Ordinal)
@@ -44,12 +53,14 @@ public sealed partial class MainWindow : Window
         ISafetyGuard safetyGuard,
         AppSettingsService settingsService,
         NavigationService navigationService,
-        DialogService dialogService)
+        DialogService dialogService,
+        IAppUpdateService appUpdateService)
     {
         _safetyGuard = safetyGuard;
         _settingsService = settingsService;
         _navigationService = navigationService;
         _dialogService = dialogService;
+        _appUpdateService = appUpdateService;
 
         InitializeComponent();
 
@@ -77,6 +88,94 @@ public sealed partial class MainWindow : Window
         _dialogService.XamlRoot = RootGrid.XamlRoot;
         UpdateTitleBarInsets();
         UpdateTitleBarColors();
+
+        if (!_hasStartedSessionUpdateCheck)
+        {
+            _hasStartedSessionUpdateCheck = true;
+            StartStartupUpdateCheck();
+        }
+    }
+
+    private void StartStartupUpdateCheck()
+    {
+        CancellationTokenSource cts;
+        CancellationToken token;
+        lock (_updateCheckLock)
+        {
+            if (_isWindowClosed)
+            {
+                return;
+            }
+
+            cts = new CancellationTokenSource();
+            _updateCheckCts = cts;
+            token = cts.Token;
+        }
+
+        _ = RunStartupUpdateCheckAsync(cts, token);
+    }
+
+    private async Task RunStartupUpdateCheckAsync(CancellationTokenSource cts, CancellationToken ct)
+    {
+        try
+        {
+            await Task.Delay(TimeSpan.FromSeconds(3), ct).ConfigureAwait(false);
+            AppUpdateInfo info = await _appUpdateService.CheckForUpdatesAsync(ct).ConfigureAwait(false);
+            if (ct.IsCancellationRequested || _isWindowClosed || !info.IsUpdateAvailable)
+            {
+                return;
+            }
+
+            DispatcherQueue.TryEnqueue(() =>
+            {
+                if (_isWindowClosed || ct.IsCancellationRequested)
+                {
+                    return;
+                }
+
+                string version = info.LatestVersion.TrimStart('v', 'V');
+                UpdateAvailableInfoBar.Message = $"Update v{version} is available. Open History & Settings to install.";
+                UpdateAvailableInfoBar.Visibility = Visibility.Visible;
+                UpdateAvailableInfoBar.IsOpen = true;
+
+                App.Services.GetService<HistorySettingsViewModel>()?.ApplyUpdateInfo(info);
+            });
+        }
+        catch (OperationCanceledException)
+        {
+            // Window closed before startup update check completed.
+        }
+        catch (ObjectDisposedException)
+        {
+            // Window closed and disposed cancellation source during startup check.
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLogger.LogWarning($"Startup update check skipped: {ex.Message}");
+        }
+        finally
+        {
+            lock (_updateCheckLock)
+            {
+                if (ReferenceEquals(_updateCheckCts, cts))
+                {
+                    _updateCheckCts = null;
+                    cts.Dispose();
+                }
+            }
+        }
+    }
+
+    private void OnOpenUpdateSettingsClick(object sender, RoutedEventArgs e)
+    {
+        UpdateAvailableInfoBar.IsOpen = false;
+        UpdateAvailableInfoBar.Visibility = Visibility.Collapsed;
+        NavigateToRoute("history-settings", null, drillIn: false);
+    }
+
+    private void OnUpdateInfoBarClosed(InfoBar sender, InfoBarClosedEventArgs args)
+    {
+        UpdateAvailableInfoBar.Visibility = Visibility.Collapsed;
     }
 
     private void ConfigureBackdrop()
@@ -128,6 +227,27 @@ public sealed partial class MainWindow : Window
 
     private void OnWindowClosed(object sender, WindowEventArgs args)
     {
+        lock (_updateCheckLock)
+        {
+            _isWindowClosed = true;
+            if (_updateCheckCts is not null)
+            {
+                try
+                {
+                    if (!_updateCheckCts.IsCancellationRequested)
+                    {
+                        _updateCheckCts.Cancel();
+                    }
+                }
+                catch (ObjectDisposedException)
+                {
+                }
+
+                _updateCheckCts.Dispose();
+                _updateCheckCts = null;
+            }
+        }
+
         _safetyGuard.DryRunChanged -= OnDryRunChanged;
         _settingsService.ThemeChanged -= OnSettingsThemeChanged;
         _navigationService.NavigationRequested -= OnNavigationRequested;

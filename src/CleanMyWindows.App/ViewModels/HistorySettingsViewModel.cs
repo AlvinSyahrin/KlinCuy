@@ -1,7 +1,10 @@
 using System.Collections.ObjectModel;
+using System.Diagnostics;
 using CleanMyWindows.App.Services;
+using CleanMyWindows.Core.Contracts;
 using CleanMyWindows.Core.Models;
 using CleanMyWindows.Core.Safety;
+using CleanMyWindows.Core.Utilities;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.UI.Xaml;
@@ -13,17 +16,23 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
     private readonly AppSettingsService _settingsService;
     private readonly ISecretStore _secretStore;
     private readonly DialogService _dialogService;
+    private readonly IAppUpdateService _updateService;
+    private readonly object _updateCtsLock = new();
+    private CancellationTokenSource? _updateCts;
+    private AppUpdateInfo? _latestUpdate;
 
     public HistorySettingsViewModel(
         ISafetyGuard safetyGuard,
         AppSettingsService settingsService,
         ISecretStore secretStore,
-        DialogService dialogService)
+        DialogService dialogService,
+        IAppUpdateService updateService)
         : base(safetyGuard)
     {
         _settingsService = settingsService;
         _secretStore = secretStore;
         _dialogService = dialogService;
+        _updateService = updateService;
 
         _selectedThemeTag = ThemeToTag(_settingsService.CurrentTheme);
         _dryRunToggle = SafetyGuard.IsDryRun;
@@ -61,6 +70,7 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
     public override void Dispose()
     {
         _settingsService.ThemeChanged -= OnSettingsThemeChanged;
+        CancelAndDisposeUpdateCts();
         base.Dispose();
     }
 
@@ -79,8 +89,273 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
     [ObservableProperty]
     private string _virusTotalStatusText = "No VirusTotal API key saved.";
 
+    public string CurrentVersionDisplay => $"Current version: v{_updateService.CurrentVersion.TrimStart('v', 'V')}";
+
+    [ObservableProperty]
+    private string _updateStatusMessage = "Click Check for Updates to check GitHub Releases for a newer version.";
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(DownloadAndInstallUpdateCommand))]
+    private bool _isUpdateAvailable;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadAndInstallUpdateCommand))]
+    private bool _isCheckingForUpdates;
+
+    [ObservableProperty]
+    [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
+    [NotifyCanExecuteChangedFor(nameof(DownloadAndInstallUpdateCommand))]
+    private bool _isDownloadingUpdate;
+
+    [ObservableProperty]
+    private double _updateProgress;
+
+    [ObservableProperty]
+    private string _releaseNotesPreview = string.Empty;
+
+    [ObservableProperty]
+    private string _releasesPageUrl = AppUpdateService.FallbackReleasesUrl;
+
+    private bool CanCheckForUpdates => !IsCheckingForUpdates && !IsDownloadingUpdate;
+
+    private bool CanDownloadAndInstall => IsUpdateAvailable && !IsCheckingForUpdates && !IsDownloadingUpdate && _latestUpdate is not null;
+
     public bool HasNoBackups => Backups.Count == 0;
     public bool HasNoQuarantineItems => QuarantineItems.Count == 0;
+
+    public void ApplyUpdateInfo(AppUpdateInfo info)
+    {
+        RunOnUiThread(() =>
+        {
+            _latestUpdate = info;
+            if (!string.IsNullOrWhiteSpace(info.HtmlUrl))
+            {
+                ReleasesPageUrl = info.HtmlUrl;
+            }
+
+            if (!string.IsNullOrWhiteSpace(info.ErrorMessage))
+            {
+                IsUpdateAvailable = false;
+                ReleaseNotesPreview = string.Empty;
+                UpdateStatusMessage = info.ErrorMessage;
+                return;
+            }
+
+            string latestDisplay = info.LatestVersion.TrimStart('v', 'V');
+            string currentDisplay = _updateService.CurrentVersion.TrimStart('v', 'V');
+            IsUpdateAvailable = info.IsUpdateAvailable;
+
+            if (info.IsUpdateAvailable)
+            {
+                UpdateStatusMessage = string.IsNullOrWhiteSpace(info.ZipDownloadUrl)
+                    ? $"Version v{latestDisplay} is available on GitHub Releases (portable zip asset not found)."
+                    : $"Version v{latestDisplay} is available (installed: v{currentDisplay}).";
+                ReleaseNotesPreview = FormatReleaseNotesPreview(info.ReleaseNotes);
+            }
+            else
+            {
+                UpdateStatusMessage = $"You are up to date (v{currentDisplay}).";
+                ReleaseNotesPreview = string.Empty;
+            }
+
+            DownloadAndInstallUpdateCommand.NotifyCanExecuteChanged();
+        });
+    }
+
+    private static string FormatReleaseNotesPreview(string? notes)
+    {
+        if (string.IsNullOrWhiteSpace(notes))
+        {
+            return string.Empty;
+        }
+
+        string trimmed = notes.Trim();
+        return trimmed.Length > 360 ? trimmed[..357] + "..." : trimmed;
+    }
+
+    private CancellationTokenSource BeginUpdateCts()
+    {
+        lock (_updateCtsLock)
+        {
+            CancelAndDisposeUpdateCtsLocked();
+            var cts = new CancellationTokenSource();
+            _updateCts = cts;
+            return cts;
+        }
+    }
+
+    private void CompleteUpdateCts(CancellationTokenSource cts)
+    {
+        lock (_updateCtsLock)
+        {
+            if (ReferenceEquals(_updateCts, cts))
+            {
+                _updateCts = null;
+            }
+            cts.Dispose();
+        }
+    }
+
+    private void CancelAndDisposeUpdateCts()
+    {
+        lock (_updateCtsLock)
+        {
+            CancelAndDisposeUpdateCtsLocked();
+        }
+    }
+
+    private void CancelAndDisposeUpdateCtsLocked()
+    {
+        if (_updateCts is not null)
+        {
+            try
+            {
+                if (!_updateCts.IsCancellationRequested)
+                {
+                    _updateCts.Cancel();
+                }
+            }
+            catch (ObjectDisposedException)
+            {
+            }
+            _updateCts.Dispose();
+            _updateCts = null;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanCheckForUpdates))]
+    private async Task CheckForUpdatesAsync()
+    {
+        var cts = BeginUpdateCts();
+        IsCheckingForUpdates = true;
+        UpdateStatusMessage = "Checking GitHub Releases for updates...";
+
+        try
+        {
+            AppUpdateInfo info = await _updateService.CheckForUpdatesAsync(cts.Token);
+            ApplyUpdateInfo(info);
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusMessage = "Update check was canceled.";
+        }
+        catch (Exception ex)
+        {
+            IsUpdateAvailable = false;
+            UpdateStatusMessage = $"Could not check for updates: {ex.Message}";
+        }
+        finally
+        {
+            CompleteUpdateCts(cts);
+            IsCheckingForUpdates = false;
+        }
+    }
+
+    [RelayCommand(CanExecute = nameof(CanDownloadAndInstall))]
+    private async Task DownloadAndInstallUpdateAsync()
+    {
+        if (_latestUpdate is null || !_latestUpdate.IsUpdateAvailable)
+        {
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(_latestUpdate.ZipDownloadUrl))
+        {
+            UpdateStatusMessage = "No downloadable zip package found for this release. Open GitHub Releases to download manually.";
+            return;
+        }
+
+        var cts = BeginUpdateCts();
+        IsDownloadingUpdate = true;
+        UpdateProgress = 0;
+        string targetVersion = _latestUpdate.LatestVersion.TrimStart('v', 'V');
+        UpdateStatusMessage = $"Downloading KlinCuy v{targetVersion}...";
+
+        try
+        {
+            var progress = new Progress<double>(pct =>
+            {
+                RunOnUiThread(() =>
+                {
+                    double clamped = Math.Clamp(pct, 0, 100);
+                    UpdateProgress = clamped;
+                    if (clamped < 90)
+                    {
+                        UpdateStatusMessage = $"Downloading KlinCuy v{targetVersion}... {clamped:0}%";
+                    }
+                    else if (clamped < 97)
+                    {
+                        UpdateStatusMessage = "Verifying SHA-256 checksum and extracting update...";
+                    }
+                    else
+                    {
+                        UpdateStatusMessage = "Launching updater and restarting KlinCuy...";
+                    }
+                });
+            });
+
+            var (success, message) = await _updateService.DownloadAndLaunchUpdaterAsync(_latestUpdate, progress, cts.Token);
+            UpdateStatusMessage = message;
+
+            if (success)
+            {
+                UpdateProgress = 100;
+                RunOnUiThread(() => Application.Current.Exit());
+            }
+            else
+            {
+                HasResultBanner = true;
+                ResultBannerTitle = "Update failed";
+                ResultBannerMessage = message;
+                IsResultError = true;
+            }
+        }
+        catch (OperationCanceledException)
+        {
+            UpdateStatusMessage = "Update download was canceled.";
+        }
+        catch (Exception ex)
+        {
+            UpdateStatusMessage = $"Update failed: {ex.Message}";
+            HasResultBanner = true;
+            ResultBannerTitle = "Update failed";
+            ResultBannerMessage = ex.Message;
+            IsResultError = true;
+        }
+        finally
+        {
+            CompleteUpdateCts(cts);
+            IsDownloadingUpdate = false;
+        }
+    }
+
+    [RelayCommand]
+    private void OpenGitHubReleases()
+    {
+        string targetUrl = string.IsNullOrWhiteSpace(ReleasesPageUrl)
+            ? AppUpdateService.FallbackReleasesUrl
+            : ReleasesPageUrl;
+
+        if (!Uri.TryCreate(targetUrl, UriKind.Absolute, out Uri? uri) ||
+            !string.Equals(uri.Scheme, Uri.UriSchemeHttps, StringComparison.OrdinalIgnoreCase))
+        {
+            targetUrl = AppUpdateService.FallbackReleasesUrl;
+        }
+
+        try
+        {
+            using var proc = Process.Start(new ProcessStartInfo(targetUrl) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            DiagnosticLogger.LogWarning($"Could not open GitHub Releases URL: {ex.Message}");
+            HasResultBanner = true;
+            ResultBannerTitle = "Could not open browser";
+            ResultBannerMessage = $"Open {targetUrl} manually in your browser.";
+            IsResultError = true;
+        }
+    }
 
     partial void OnDryRunToggleChanged(bool value)
     {
