@@ -44,6 +44,26 @@ public partial class App : Application
         MainWindowInstance.Activate();
     }
 
+    public static void BringMainWindowToFront()
+    {
+        MainWindow? window = MainWindowInstance;
+        if (window is null)
+        {
+            return;
+        }
+
+        window.DispatcherQueue.TryEnqueue(() =>
+        {
+            if (window.AppWindow?.Presenter is Microsoft.UI.Windowing.OverlappedPresenter presenter &&
+                presenter.State == Microsoft.UI.Windowing.OverlappedPresenterState.Minimized)
+            {
+                presenter.Restore();
+            }
+
+            window.Activate();
+        });
+    }
+
     private static void OnAppUnhandledException(object sender, Microsoft.UI.Xaml.UnhandledExceptionEventArgs e)
     {
         try

@@ -375,7 +375,7 @@ public sealed partial class MainWindow : Window
 
     private void OnRelaunchAdminClick(object sender, RoutedEventArgs e)
     {
-        if (ElevationHelper.TryRelaunchElevated())
+        if (ElevationHelper.TryRelaunchElevated("--relaunch"))
         {
             Application.Current.Exit();
         }

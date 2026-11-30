@@ -28,24 +28,24 @@
 
             <!-- Empty Hero State -->
             <Border
-                Padding="36"
+                Padding="24"
                 Style="{StaticResource CmwCardStyle}"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
                 <StackPanel
                     MaxWidth="520"
                     HorizontalAlignment="Center"
-                    Spacing="16">
+                    Spacing="12">
                     <Border
-                        Width="88"
-                        Height="88"
+                        Width="72"
+                        Height="72"
                         HorizontalAlignment="Center"
                         Background="{ThemeResource CmwAccentBrush}"
-                        CornerRadius="44">
+                        CornerRadius="36">
                         <FontIcon
                             HorizontalAlignment="Center"
                             VerticalAlignment="Center"
                             FontFamily="Segoe Fluent Icons"
-                            FontSize="36"
+                            FontSize="30"
                             Foreground="{ThemeResource CmwOnAccentTextBrush}"
                             Glyph="&#xE9D9;" />
                     </Border>

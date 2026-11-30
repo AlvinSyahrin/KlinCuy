@@ -2,6 +2,12 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.0.3] - 2026-11-30
+
+### Single-Instance & Layout Fix
+- Enforced single-instance behavior in `Program.cs` (`Local\KlinCuy_SingleInstance_Mutex` + `Local\KlinCuy_Activate_Event`): launching `KlinCuy.exe` while already open restores and focuses the existing window instead of opening duplicate windows, while preserving `--relaunch` for **Relaunch as Admin**.
+- Adjusted `SmartScanPage` hero card padding and spacing so the **Scan PC now** button remains completely visible without scrolling on 720p/768p laptop displays.
+
 ## [1.0.2] - 2026-11-30
 
 ### Branding & Icon Update
