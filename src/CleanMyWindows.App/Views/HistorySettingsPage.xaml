@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CleanMyWindows.App.Views.HistorySettingsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CleanMyWindows.App.Controls"
+    xmlns:models="using:CleanMyWindows.Core.Models">
+
+    <ScrollViewer Padding="24">
+        <StackPanel MaxWidth="1120" Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="History &amp; Settings" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Configure theme, Dry-Run safety, VirusTotal API key, registry .reg backups, and Quarantine Vault." />
+            </StackPanel>
+
+            <controls:DryRunBanner RequiresAdmin="True" />
+
+            <!-- Appearance & Safety -->
+            <Border Style="{StaticResource CmwCardStyle}">
+                <StackPanel Spacing="14">
+                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Appearance &amp; Safety" />
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Application theme" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Saved locally in your KlinCuy settings file. High Contrast is always respected automatically." />
+                        </StackPanel>
+                        <ComboBox
+                            x:Name="ThemeCombo"
+                            Grid.Column="1"
+                            MinWidth="150"
+                            MinHeight="40"
+                            AutomationProperties.Name="Theme setting"
+                            SelectionChanged="OnThemeComboChanged">
+                            <ComboBoxItem Content="System" Tag="System" />
+                            <ComboBoxItem Content="Light" Tag="Light" />
+                            <ComboBoxItem Content="Dark" Tag="Dark" />
+                        </ComboBox>
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Global Dry-Run Mode" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Starts ON at every launch so you can preview changes safely before deleting anything." />
+                        </StackPanel>
+                        <ToggleSwitch
+                            Grid.Column="1"
+                            AutomationProperties.Name="Global Dry-Run Mode"
+                            IsOn="{x:Bind ViewModel.DryRunToggle, Mode=TwoWay}"
+                            OffContent="OFF (Live)"
+                            OnContent="ON (Safe)" />
+                    </Grid>
+
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Windows System Restore Point" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Create a checkpoint before changing registry entries or Windows services." />
+                        </StackPanel>
+                        <Button
+                            Grid.Column="1"
+                            Command="{x:Bind ViewModel.CreateRestorePointCommand}"
+                            Content="Create Restore Point"
+                            Style="{StaticResource CmwActionButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- VirusTotal Secret Store -->
+            <Border Style="{StaticResource CmwCardStyle}">
+                <StackPanel Spacing="10">
+                    <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="VirusTotal API Key (DPAPI Encrypted)" />
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind ViewModel.VirusTotalStatusText, Mode=OneWay}" />
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PasswordBox
+                            Width="360"
+                            AutomationProperties.Name="VirusTotal API key"
+                            Password="{x:Bind ViewModel.VirusTotalApiKey, Mode=TwoWay}"
+                            PlaceholderText="Paste your VirusTotal v3 API key..." />
+                        <Button
+                            Command="{x:Bind ViewModel.SaveVirusTotalKeyCommand}"
+                            Content="Save key"
+                            Style="{StaticResource CmwPrimaryButtonStyle}" />
+                        <Button
+                            Command="{x:Bind ViewModel.ClearVirusTotalKeyCommand}"
+                            Content="Clear"
+                            Style="{StaticResource CmwActionButtonStyle}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+
+            <InfoBar
+                IsClosable="True"
+                CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+
+            <!-- History States -->
+            <controls:EmptyStateCard
+                ActionCommand="{x:Bind ViewModel.LoadAllCommand}"
+                ActionLabel="Load backups &amp; quarantine"
+                Description="Loads your saved .reg registry backups and quarantined files."
+                IconGlyph="&#xE81C;"
+                Title="History not loaded"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:LoadingStateCard
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
+                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:ErrorStateCard
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.LoadAllCommand}"
+                Title="Failed to load history"
+                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <StackPanel
+                Spacing="16"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+
+                <!-- .reg Backups -->
+                <Border Style="{StaticResource CmwCardStyle}">
+                    <StackPanel Spacing="10">
+                        <Grid>
+                            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Registry .reg Backups" />
+                            <Button
+                                HorizontalAlignment="Right"
+                                Command="{x:Bind ViewModel.LoadAllCommand}"
+                                Content="Refresh"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </Grid>
+
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="No registry backups yet."
+                            Visibility="{x:Bind ViewModel.HasNoBackups, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.Backups}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="models:BackupRecord">
+                                    <Border Padding="10" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Source}" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Description}" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind CreatedAt, Converter={StaticResource DateTimeOffsetConverter}}" />
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="1"
+                                                Click="OnRestoreBackupClick"
+                                                Content="Restore"
+                                                Style="{StaticResource CmwActionButtonStyle}"
+                                                Tag="{x:Bind}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+
+                <!-- Quarantine Vault -->
+                <Border Style="{StaticResource CmwCardStyle}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="Quarantine Vault" />
+
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource BodyTextBlockStyle}"
+                            Text="Quarantine Vault is currently empty."
+                            Visibility="{x:Bind ViewModel.HasNoQuarantineItems, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                        <ItemsRepeater ItemsSource="{x:Bind ViewModel.QuarantineItems}">
+                            <ItemsRepeater.Layout>
+                                <StackLayout Spacing="8" />
+                            </ItemsRepeater.Layout>
+                            <ItemsRepeater.ItemTemplate>
+                                <DataTemplate x:DataType="models:QuarantineRecord">
+                                    <Border Padding="10" Background="{ThemeResource SubtleFillColorSecondaryBrush}" CornerRadius="6">
+                                        <Grid ColumnSpacing="12">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel Grid.Column="0" Spacing="2">
+                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind OriginalPath}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Reason}" />
+                                                <StackPanel Orientation="Horizontal" Spacing="10">
+                                                    <TextBlock
+                                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind SizeBytes, Converter={StaticResource ByteSizeConverter}}" />
+                                                    <TextBlock
+                                                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                                        Text="{x:Bind QuarantinedAt, Converter={StaticResource DateTimeOffsetConverter}}" />
+                                                </StackPanel>
+                                            </StackPanel>
+                                            <Button
+                                                Grid.Column="1"
+                                                Click="OnRestoreQuarantineClick"
+                                                Content="Restore"
+                                                Style="{StaticResource CmwActionButtonStyle}"
+                                                Tag="{x:Bind}" />
+                                            <Button
+                                                Grid.Column="2"
+                                                Click="OnDeleteQuarantineClick"
+                                                Content="Delete permanently"
+                                                Style="{StaticResource CmwActionButtonStyle}"
+                                                Tag="{x:Bind}" />
+                                        </Grid>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsRepeater.ItemTemplate>
+                        </ItemsRepeater>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

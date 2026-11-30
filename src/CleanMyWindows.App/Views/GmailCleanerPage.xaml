@@ -1,0 +1,225 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CleanMyWindows.App.Views.GmailCleanerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CleanMyWindows.App.Controls"
+    xmlns:vm="using:CleanMyWindows.App.ViewModels">
+
+    <ScrollViewer Padding="24">
+        <StackPanel MaxWidth="1120" Spacing="16">
+            <StackPanel Spacing="4">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Gmail Cleaner" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Connect your own Google OAuth client to scan Promotions, Social, Updates, Forums, Spam, and large attachments, then move selected items to Trash." />
+            </StackPanel>
+
+            <controls:DryRunBanner />
+
+            <!-- OAuth Setup Card -->
+            <Border Style="{StaticResource CmwCardStyle}">
+                <StackPanel Spacing="12">
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0" Spacing="2">
+                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Google OAuth connection" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.AccountStatusText, Mode=OneWay}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <Button
+                                Click="OnImportClientJsonClick"
+                                Content="Import client_secret.json"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                            <Button
+                                Command="{x:Bind ViewModel.SignInCommand}"
+                                Content="Sign in with Google"
+                                IsEnabled="{x:Bind ViewModel.HasClientSecret, Mode=OneWay}"
+                                Style="{StaticResource CmwPrimaryButtonStyle}"
+                                Visibility="{x:Bind ViewModel.IsSignedIn, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+                            <Button
+                                Command="{x:Bind ViewModel.SignOutCommand}"
+                                Content="Sign out"
+                                Style="{StaticResource CmwActionButtonStyle}"
+                                Visibility="{x:Bind ViewModel.IsSignedIn, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                            <Button
+                                Command="{x:Bind ViewModel.RemoveClientSecretCommand}"
+                                Content="Remove JSON"
+                                IsEnabled="{x:Bind ViewModel.HasClientSecret, Mode=OneWay}"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Expander Header="How to create your own Google OAuth client_secret.json (5 steps)" HorizontalAlignment="Stretch">
+                        <StackPanel Spacing="4" Padding="4">
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="1. Open Google Cloud Console and create or select a project." TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="2. Enable the Gmail API under APIs &amp; Services." TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="3. Configure the OAuth consent screen (External) and add your Gmail address as a Test User." TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="4. Create an OAuth Client ID of type Desktop App and download the JSON file." TextWrapping="Wrap" />
+                            <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="5. Click 'Import client_secret.json' above. KlinCuy encrypts it locally with Windows DPAPI." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Expander>
+                </StackPanel>
+            </Border>
+
+            <!-- Filters & Scan Controls -->
+            <Border Style="{StaticResource CmwCardStyle}">
+                <StackPanel Spacing="12">
+                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Categories &amp; age filter" />
+                    <StackPanel Orientation="Horizontal" Spacing="16">
+                        <CheckBox Content="Promotions" IsChecked="{x:Bind ViewModel.IncludePromotions, Mode=TwoWay}" />
+                        <CheckBox Content="Social" IsChecked="{x:Bind ViewModel.IncludeSocial, Mode=TwoWay}" />
+                        <CheckBox Content="Updates" IsChecked="{x:Bind ViewModel.IncludeUpdates, Mode=TwoWay}" />
+                        <CheckBox Content="Forums" IsChecked="{x:Bind ViewModel.IncludeForums, Mode=TwoWay}" />
+                        <CheckBox Content="Spam" IsChecked="{x:Bind ViewModel.IncludeSpam, Mode=TwoWay}" />
+                        <CheckBox Content="Large Attachments" IsChecked="{x:Bind ViewModel.IncludeLargeAttachments, Mode=TwoWay}" />
+                    </StackPanel>
+
+                    <Grid ColumnSpacing="12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <StackPanel Grid.Column="0" Orientation="Horizontal" Spacing="10">
+                            <ComboBox
+                                x:Name="OlderThanCombo"
+                                MinWidth="170"
+                                MinHeight="40"
+                                Header="Older than"
+                                SelectionChanged="OnOlderThanChanged">
+                                <ComboBoxItem Content="Any age" Tag="0" />
+                                <ComboBoxItem Content="30 days" Tag="30" IsSelected="True" />
+                                <ComboBoxItem Content="90 days" Tag="90" />
+                                <ComboBoxItem Content="180 days" Tag="180" />
+                                <ComboBoxItem Content="1 year" Tag="365" />
+                            </ComboBox>
+
+                            <ComboBox
+                                x:Name="AttachmentSizeCombo"
+                                MinWidth="170"
+                                MinHeight="40"
+                                Header="Large attachment threshold"
+                                SelectionChanged="OnAttachmentSizeChanged">
+                                <ComboBoxItem Content="5 MB+" Tag="5" />
+                                <ComboBoxItem Content="10 MB+" Tag="10" IsSelected="True" />
+                                <ComboBoxItem Content="25 MB+" Tag="25" />
+                                <ComboBoxItem Content="50 MB+" Tag="50" />
+                            </ComboBox>
+
+                            <Button
+                                VerticalAlignment="Bottom"
+                                Command="{x:Bind ViewModel.ScanCommand}"
+                                Content="Scan Gmail"
+                                IsEnabled="{x:Bind ViewModel.CanScan, Mode=OneWay}"
+                                Style="{StaticResource CmwPrimaryButtonStyle}" />
+                        </StackPanel>
+
+                        <Button
+                            Grid.Column="1"
+                            VerticalAlignment="Bottom"
+                            Command="{x:Bind ViewModel.MoveSelectedToTrashCommand}"
+                            Content="{x:Bind ViewModel.TrashButtonLabel, Mode=OneWay}"
+                            IsEnabled="{x:Bind ViewModel.HasSelection, Mode=OneWay}"
+                            Style="{StaticResource CmwPrimaryButtonStyle}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- States -->
+            <controls:EmptyStateCard
+                ActionCommand="{x:Bind ViewModel.ScanCommand}"
+                ActionLabel="Scan Gmail categories"
+                Description="Sign in above, pick the categories and age filter, and scan to preview counts and top senders."
+                IconGlyph="&#xE715;"
+                ShowActionButton="{x:Bind ViewModel.CanScan, Mode=OneWay}"
+                Title="Ready to scan Gmail"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:LoadingStateCard
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
+                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:ErrorStateCard
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.ScanCommand}"
+                Title="Gmail operation failed"
+                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <InfoBar
+                IsClosable="True"
+                CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+
+            <ItemsRepeater
+                ItemsSource="{x:Bind ViewModel.Summaries}"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <ItemsRepeater.Layout>
+                    <StackLayout Spacing="8" />
+                </ItemsRepeater.Layout>
+                <ItemsRepeater.ItemTemplate>
+                    <DataTemplate x:DataType="vm:GmailCategoryDisplay">
+                        <Border Style="{StaticResource CmwCardStyle}">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+
+                                <CheckBox
+                                    Grid.Column="0"
+                                    MinWidth="40"
+                                    AutomationProperties.Name="{x:Bind Summary.Category}"
+                                    IsChecked="{x:Bind Summary.IsSelected, Mode=TwoWay}" />
+
+                                <StackPanel Grid.Column="1" Spacing="3">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Summary.Category}" />
+                                        <TextBlock
+                                            VerticalAlignment="Center"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind CountDisplay}" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind Summary.Query}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind TopSendersText}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <TextBlock
+                                    Grid.Column="2"
+                                    VerticalAlignment="Center"
+                                    Style="{StaticResource CmwNumericTextStyle}"
+                                    Text="{x:Bind SizeDisplay}" />
+
+                                <controls:RiskBadge Grid.Column="3" Risk="{x:Bind Summary.Risk}" />
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsRepeater.ItemTemplate>
+            </ItemsRepeater>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

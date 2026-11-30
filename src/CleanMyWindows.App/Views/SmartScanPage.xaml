@@ -1,0 +1,269 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CleanMyWindows.App.Views.SmartScanPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CleanMyWindows.App.Controls">
+
+    <ScrollViewer Padding="24">
+        <StackPanel MaxWidth="1120" Spacing="16">
+            <!-- Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Smart Scan" />
+                <TextBlock
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    Style="{StaticResource BodyTextBlockStyle}"
+                    Text="Check junk caches, Windows Defender threats, startup impact, and system health in one scan." />
+            </StackPanel>
+
+            <controls:DryRunBanner />
+
+            <InfoBar
+                IsClosable="True"
+                CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+
+            <!-- Empty Hero State -->
+            <Border
+                Padding="36"
+                Style="{StaticResource CmwCardStyle}"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel
+                    MaxWidth="520"
+                    HorizontalAlignment="Center"
+                    Spacing="16">
+                    <Border
+                        Width="88"
+                        Height="88"
+                        HorizontalAlignment="Center"
+                        Background="{ThemeResource CmwAccentBrush}"
+                        CornerRadius="44">
+                        <FontIcon
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            FontFamily="Segoe Fluent Icons"
+                            FontSize="36"
+                            Foreground="{ThemeResource CmwOnAccentTextBrush}"
+                            Glyph="&#xE9D9;" />
+                    </Border>
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Style="{StaticResource SubtitleTextBlockStyle}"
+                        Text="Ready for a full system check"
+                        TextAlignment="Center" />
+                    <TextBlock
+                        HorizontalAlignment="Center"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource BodyTextBlockStyle}"
+                        Text="Scans temporary junk, runs a Microsoft Defender quick scan, audits high-impact startup apps, and checks C: drive space and hung apps without changing anything automatically."
+                        TextAlignment="Center"
+                        TextWrapping="Wrap" />
+                    <Button
+                        HorizontalAlignment="Center"
+                        AutomationProperties.Name="Start Smart Scan"
+                        Command="{x:Bind ViewModel.ScanCommand}"
+                        Content="Scan PC now"
+                        Style="{StaticResource CmwPrimaryButtonStyle}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Loading State -->
+            <controls:LoadingStateCard
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
+                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <!-- Error State -->
+            <controls:ErrorStateCard
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.ScanCommand}"
+                Title="Smart Scan stopped with an error"
+                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <!-- Ready State: 4 Summary Cards + Clean & Review Action -->
+            <StackPanel
+                Spacing="16"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel.ChildrenTransitions>
+                    <TransitionCollection>
+                        <EntranceThemeTransition FromVerticalOffset="16" IsStaggeringEnabled="True" />
+                    </TransitionCollection>
+                </StackPanel.ChildrenTransitions>
+
+                <Grid ColumnSpacing="16" RowSpacing="16">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Card 1: Junk -->
+                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CmwCardStyle}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon
+                                    FontFamily="Segoe Fluent Icons"
+                                    FontSize="20"
+                                    Foreground="{ThemeResource CmwAccentTextBrush}"
+                                    Glyph="&#xE74D;" />
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Junk &amp; Caches" />
+                            </StackPanel>
+                            <TextBlock
+                                Style="{StaticResource TitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.JunkFormattedSize, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.JunkCount, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Reclaimable safe cache and temporary items"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Command="{x:Bind ViewModel.ReviewJunkCommand}"
+                                Content="Review Junk"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 2: Malware -->
+                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CmwCardStyle}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon
+                                    FontFamily="Segoe Fluent Icons"
+                                    FontSize="20"
+                                    Foreground="{ThemeResource CmwAccentTextBrush}"
+                                    Glyph="&#xEA18;" />
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Malware &amp; Threats" />
+                            </StackPanel>
+                            <TextBlock
+                                Style="{StaticResource TitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ThreatCount, Mode=OneWay}" />
+                            <controls:RiskBadge Risk="{x:Bind ViewModel.MalwareSummaryRisk, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.MalwareSummaryDetail, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Command="{x:Bind ViewModel.ReviewMalwareCommand}"
+                                Content="Review Security"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 3: Startup -->
+                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CmwCardStyle}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon
+                                    FontFamily="Segoe Fluent Icons"
+                                    FontSize="20"
+                                    Foreground="{ThemeResource CmwAccentTextBrush}"
+                                    Glyph="&#xE7E8;" />
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Startup Programs" />
+                            </StackPanel>
+                            <TextBlock
+                                Style="{StaticResource TitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.StartupEnabledCount, Mode=OneWay}" />
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource BodyTextBlockStyle}"
+                                    Text="High impact:" />
+                                <TextBlock
+                                    Style="{StaticResource BodyStrongTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.StartupHighImpactCount, Mode=OneWay}" />
+                            </StackPanel>
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="Enabled entries running when Windows signs in"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Command="{x:Bind ViewModel.ReviewAutostartCommand}"
+                                Content="Review Startup"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+
+                    <!-- Card 4: Performance & Disk Health -->
+                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CmwCardStyle}">
+                        <StackPanel Spacing="12">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <FontIcon
+                                    FontFamily="Segoe Fluent Icons"
+                                    FontSize="20"
+                                    Foreground="{ThemeResource CmwAccentTextBrush}"
+                                    Glyph="&#xE9D9;" />
+                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Performance &amp; Disk Health" />
+                            </StackPanel>
+                            <TextBlock
+                                Style="{StaticResource TitleTextBlockStyle}"
+                                Text="{x:Bind ViewModel.PerformanceHeadline, Mode=OneWay}" />
+                            <controls:RiskBadge Risk="{x:Bind ViewModel.PerformanceSummaryRisk, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="{x:Bind ViewModel.PerformanceSummaryDetail, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.PerformanceMetricsCaption, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Command="{x:Bind ViewModel.ReviewPerformanceCommand}"
+                                Content="Review Performance"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Primary Action Bar -->
+                <Border Style="{StaticResource CmwCardStyle}">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="Ready to apply safe cleanup" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="KlinCuy cleans safe junk items and quarantines selected threats using your Dry-Run setting." />
+                        </StackPanel>
+                        <StackPanel
+                            Grid.Column="1"
+                            Orientation="Horizontal"
+                            Spacing="8">
+                            <Button
+                                Command="{x:Bind ViewModel.ScanCommand}"
+                                Content="Rescan PC"
+                                Style="{StaticResource CmwActionButtonStyle}" />
+                            <Button
+                                Command="{x:Bind ViewModel.CleanAndReviewCommand}"
+                                Content="{x:Bind ViewModel.CleanAndReviewLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.HasAnyCleanableItems, Mode=OneWay}"
+                                Style="{StaticResource CmwPrimaryButtonStyle}" />
+                        </StackPanel>
+                    </Grid>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

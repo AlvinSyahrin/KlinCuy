@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<UserControl
+    x:Class="CleanMyWindows.App.Controls.DryRunBanner"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    IsTabStop="False">
+    <StackPanel Spacing="8">
+        <InfoBar
+            x:Name="DryRunInfoBar"
+            IsClosable="False"
+            IsOpen="{x:Bind IsDryRun, Mode=OneWay}"
+            Message="Dry-Run is on. KlinCuy only previews actions and will not delete or change anything."
+            Severity="Informational"
+            Title="Dry-Run Mode">
+            <InfoBar.IconSource>
+                <FontIconSource FontFamily="Segoe Fluent Icons" Glyph="&#xE890;" />
+            </InfoBar.IconSource>
+        </InfoBar>
+
+        <InfoBar
+            x:Name="AdminInfoBar"
+            IsClosable="False"
+            IsOpen="{x:Bind ShowAdminNotice, Mode=OneWay}"
+            Message="Some entries require administrator permission to read or change."
+            Severity="Warning"
+            Title="Standard user mode">
+            <InfoBar.ActionButton>
+                <Button
+                    Click="OnRelaunchAdminClick"
+                    Content="Relaunch as Admin"
+                    Style="{StaticResource CmwActionButtonStyle}" />
+            </InfoBar.ActionButton>
+        </InfoBar>
+    </StackPanel>
+</UserControl>

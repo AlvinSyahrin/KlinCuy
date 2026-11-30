@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window
+    x:Class="CleanMyWindows.App.MainWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="KlinCuy">
+
+    <Grid x:Name="RootGrid">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="48" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Custom 48px Title Bar -->
+        <Grid Grid.Row="0">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition x:Name="RightPaddingColumn" Width="138" />
+            </Grid.ColumnDefinitions>
+
+            <!-- Drag Region -->
+            <Grid
+                x:Name="AppTitleBar"
+                Grid.Column="0"
+                Background="Transparent"
+                Padding="16,0,12,0">
+                <StackPanel
+                    Orientation="Horizontal"
+                    VerticalAlignment="Center"
+                    Spacing="10">
+                    <Image
+                        Source="ms-appx:///Assets/KlinCuy.png"
+                        Width="20"
+                        Height="20"
+                        VerticalAlignment="Center" />
+                    <TextBlock
+                        Style="{StaticResource BodyStrongTextBlockStyle}"
+                        Text="KlinCuy"
+                        VerticalAlignment="Center" />
+                </StackPanel>
+            </Grid>
+
+            <!-- Interactive Header Controls (kept outside drag region so clicks always register) -->
+            <StackPanel
+                Grid.Column="1"
+                Orientation="Horizontal"
+                VerticalAlignment="Center"
+                Spacing="10"
+                Margin="0,0,8,0">
+
+                <ToggleButton
+                    x:Name="DryRunToggleButton"
+                    MinHeight="32"
+                    Padding="10,4"
+                    AutomationProperties.Name="Dry-Run Mode toggle"
+                    Click="OnDryRunToggleClick"
+                    IsChecked="True"
+                    ToolTipService.ToolTip="When Dry-Run is on, scans work normally but cleanups only simulate changes.">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon
+                            FontFamily="Segoe Fluent Icons"
+                            FontSize="14"
+                            Glyph="&#xE890;" />
+                        <TextBlock
+                            x:Name="DryRunToggleText"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            FontWeight="SemiBold"
+                            Text="Dry-Run: ON" />
+                    </StackPanel>
+                </ToggleButton>
+
+                <Button
+                    x:Name="RelaunchAdminButton"
+                    MinHeight="32"
+                    Padding="10,4"
+                    AutomationProperties.Name="Relaunch as Administrator"
+                    Click="OnRelaunchAdminClick"
+                    ToolTipService.ToolTip="Restart with Administrator privileges for system tasks, services, and HKLM entries.">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon
+                            FontFamily="Segoe Fluent Icons"
+                            FontSize="14"
+                            Glyph="&#xE7EF;" />
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            FontWeight="SemiBold"
+                            Text="Relaunch as Admin" />
+                    </StackPanel>
+                </Button>
+
+                <Border
+                    x:Name="AdminActiveBadge"
+                    Padding="10,4"
+                    AutomationProperties.Name="Administrator privileges active"
+                    CornerRadius="4"
+                    Background="{ThemeResource CmwSafeTintBrush}"
+                    BorderBrush="{ThemeResource CmwRiskBorderBrush}"
+                    BorderThickness="1"
+                    Visibility="Collapsed">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <FontIcon
+                            FontFamily="Segoe Fluent Icons"
+                            FontSize="12"
+                            Foreground="{ThemeResource CmwSafeBrush}"
+                            Glyph="&#xE7EF;" />
+                        <TextBlock
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            FontWeight="SemiBold"
+                            Foreground="{ThemeResource CmwSafeBrush}"
+                            Text="Admin" />
+                    </StackPanel>
+                </Border>
+
+                <ComboBox
+                    x:Name="HeaderThemeCombo"
+                    MinHeight="32"
+                    MinWidth="104"
+                    AutomationProperties.Name="Application theme"
+                    SelectionChanged="OnHeaderThemeSelectionChanged"
+                    ToolTipService.ToolTip="Switch Light, Dark, or System theme">
+                    <ComboBoxItem Content="System" Tag="System" />
+                    <ComboBoxItem Content="Light" Tag="Light" />
+                    <ComboBoxItem Content="Dark" Tag="Dark" />
+                </ComboBox>
+            </StackPanel>
+        </Grid>
+
+        <!-- Main Navigation Shell -->
+        <NavigationView
+            x:Name="RootNavigationView"
+            Grid.Row="1"
+            CompactModeThresholdWidth="641"
+            ExpandedModeThresholdWidth="1008"
+            IsBackButtonVisible="Collapsed"
+            IsSettingsVisible="False"
+            OpenPaneLength="256"
+            PaneDisplayMode="Auto"
+            SelectionChanged="OnNavigationSelectionChanged">
+
+            <NavigationView.MenuItems>
+                <NavigationViewItem
+                    Content="Smart Scan"
+                    Tag="smart-scan">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE9D9;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItemHeader Content="Cleanup" />
+
+                <NavigationViewItem Content="Junk Cleaner" Tag="junk-cleaner">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE74D;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Large &amp; Duplicates" Tag="large-duplicates">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE8B7;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Storage Map" Tag="storage-tree">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xEDA2;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="App Uninstaller" Tag="app-uninstaller">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE74C;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItemHeader Content="System Optimization" />
+
+                <NavigationViewItem Content="Performance &amp; Lag" Tag="Performance">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE9D9;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItemHeader Content="Security &amp; Startup" />
+
+                <NavigationViewItem Content="Malware Scanner" Tag="malware-scanner">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xEA18;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Startup Programs" Tag="autostart">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE7E8;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Tasks &amp; Services" Tag="tasks-services">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE912;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Context Menu" Tag="context-menu">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE8AC;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+                <NavigationViewItem Content="Persistence Audit" Tag="persistence">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE72E;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+
+                <NavigationViewItemHeader Content="Cloud" />
+
+                <NavigationViewItem Content="Gmail Cleaner" Tag="gmail-cleaner">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE715;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.MenuItems>
+
+            <NavigationView.FooterMenuItems>
+                <NavigationViewItem Content="History &amp; Settings" Tag="history-settings">
+                    <NavigationViewItem.Icon>
+                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE713;" />
+                    </NavigationViewItem.Icon>
+                </NavigationViewItem>
+            </NavigationView.FooterMenuItems>
+
+            <Border
+                Background="{ThemeResource LayerFillColorDefaultBrush}"
+                BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+                BorderThickness="1,1,0,0"
+                CornerRadius="8,0,0,0">
+                <Frame x:Name="ContentFrame" />
+            </Border>
+        </NavigationView>
+    </Grid>
+</Window>

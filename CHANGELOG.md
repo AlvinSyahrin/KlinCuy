@@ -1,0 +1,30 @@
+# Changelog
+
+All notable changes to **KlinCuy** are documented in this file.
+
+## [1.0.0] - 2026-11-30
+
+### Phase 1: Core Safety Layer & WinUI 3 Shell
+- Implemented `SafetyGuard` with **Dry-Run Mode** enabled by default, protected system path blocklist, Recycle Bin deletion (`SHFileOperation`), Quarantine Vault with JSON metadata and restore, and automatic `.reg` registry export before destructive edits.
+- Implemented `DpapiSecretStore` using Windows DPAPI (`DataProtectionScope.CurrentUser`) for local encryption of Gmail OAuth credentials and VirusTotal API keys.
+- Built the WinUI 3 (`MicaBackdrop` BaseAlt) desktop shell with Light/Dark/System theme switching, `Segoe Fluent Icons`, semantic `RiskLevel` badges (`Safe`, `Caution`, `Critical`) using both icons and text, header Dry-Run toggle, and UAC "Relaunch as Admin" prompt.
+
+### Phase 2: System Cleaners, Uninstaller, Storage & Startup Tools
+- **Junk Cleaner (`JunkCleanerService`)**: Scans and cleans temporary files, Windows Update leftovers, crash dumps, and caches across 28+ browsers and desktop apps.
+- **App Uninstaller (`AppUninstallerService`)**: Lists Win32, Microsoft Store, Steam, and Epic Games apps, launches native uninstallers, and scans for leftover files and registry keys.
+- **Storage Analyzer (`StorageAnalyzerService`)**: Parallel directory tree scanner with interactive treemap drill-down and Explorer/Recycle Bin integration.
+- **Large & Duplicate Files (`LargeAndDuplicatesService`)**: Locates large files and exact SHA-256 duplicates with keep-newest/keep-oldest selection.
+- **Autostart (`AutostartService`)**, **Tasks & Services (`TasksAndServicesService`)**, and **Context Menu (`ContextMenuService`)**: Full inspection and safe enable/disable/remove with `.reg` backups.
+
+### Phase 3: Security, Persistence, Performance Optimizer & Gmail Cleaner
+- **Malware Scanner (`MalwareScannerService`)**: Microsoft Defender integration, hash and heuristic checks, optional VirusTotal lookup, and Quarantine Vault restore.
+- **Persistence Detector (`PersistenceDetectorService`)**: Audits Winlogon, IFEO, WMI, Run keys, and other persistence vectors with plain-language explanations and `.reg` backup removal.
+- **Performance & Lag Optimizer (`PerformanceOptimizerService`)**: Live CPU/RAM telemetry, safe standby working-set trim, power plan switching, Game Mode and Visual FX toggles, and safe background process throttling guarded by a critical-process blocklist.
+- **Gmail Cleaner (`GmailCleanerService`)**: Local Google Cloud OAuth Desktop integration (DPAPI-stored), query builder for Promotions, Social, Updates, Forums, Spam, age filters, and large attachments, moving matched mail safely to Gmail Trash.
+
+### Phase 4: KlinCuy Branding, Localization, Smart Scan & CI/CD
+- Rebranded the application to **KlinCuy** (`KlinCuy.exe`) with a custom multi-resolution (`16, 32, 48, 256`) `KlinCuy.ico` icon.
+- Added complete bilingual **Indonesian (`id-ID`)** and **English (`en-US`)** localization resources and beginner-friendly copywriting.
+- Added **Smart Scan** unified 1-click scan across Junk, Malware, and Autostart.
+- Added GitHub Actions CI and Release workflow (`.github/workflows/ci-release.yml`) to build, test, publish portable `KlinCuy-win-x64.zip`, and generate `.sha256` checksums on `v*` tags.
+- Added xUnit test coverage across `SafetyGuard`, cleaners, security, performance optimizer, Gmail query builder, and service wiring (`ViewModelWiringTests`).

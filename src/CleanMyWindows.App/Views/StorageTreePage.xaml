@@ -1,0 +1,208 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CleanMyWindows.App.Views.StorageTreePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CleanMyWindows.App.Controls"
+    xmlns:models="using:CleanMyWindows.Core.Models">
+
+    <Grid Padding="24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Storage Space Map" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Explore folder sizes visually with an interactive treemap and breadcrumb drill-down." />
+        </StackPanel>
+
+        <controls:DryRunBanner Grid.Row="1" />
+
+        <Border Grid.Row="2" Style="{StaticResource CmwCardStyle}">
+            <Grid ColumnSpacing="10">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+
+                <ComboBox
+                    Grid.Column="0"
+                    MinWidth="240"
+                    MinHeight="40"
+                    AutomationProperties.Name="Select drive"
+                    ItemsSource="{x:Bind ViewModel.Drives}"
+                    SelectedItem="{x:Bind ViewModel.SelectedDrive, Mode=TwoWay}" />
+
+                <TextBox
+                    Grid.Column="1"
+                    VerticalAlignment="Center"
+                    PlaceholderText="Folder or drive path (e.g. C:\)"
+                    Text="{x:Bind ViewModel.TargetPath, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8">
+                    <Button
+                        Click="OnBrowseFolderClick"
+                        Content="Browse folder..."
+                        Style="{StaticResource CmwActionButtonStyle}" />
+                    <Button
+                        Command="{x:Bind ViewModel.AnalyzeCommand}"
+                        Content="Analyze storage"
+                        Style="{StaticResource CmwPrimaryButtonStyle}" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <controls:EmptyStateCard
+                ActionCommand="{x:Bind ViewModel.AnalyzeCommand}"
+                ActionLabel="Analyze drive"
+                Description="Builds a visual size map of folders and files so you can spot what takes up space."
+                IconGlyph="&#xEDA2;"
+                Title="Choose a drive or folder to analyze"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:LoadingStateCard
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
+                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:ErrorStateCard
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.AnalyzeCommand}"
+                Title="Storage analysis failed"
+                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <Grid
+                RowSpacing="12"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="340" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <InfoBar
+                    Grid.Row="0"
+                    IsClosable="True"
+                    CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                    IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                    Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                    Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+
+                <!-- Breadcrumb & Up Navigation -->
+                <Border Grid.Row="1" Padding="12,8" Style="{StaticResource CmwCardStyle}">
+                    <StackPanel Spacing="4">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <Button
+                                AutomationProperties.Name="Up one folder"
+                                Command="{x:Bind ViewModel.NavigateUpCommand}"
+                                Style="{StaticResource CmwIconButtonStyle}"
+                                ToolTipService.ToolTip="Up one folder">
+                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE74A;" />
+                            </Button>
+                            <BreadcrumbBar
+                                VerticalAlignment="Center"
+                                ItemClicked="OnBreadcrumbItemClicked"
+                                ItemsSource="{x:Bind ViewModel.Breadcrumbs}">
+                                <BreadcrumbBar.ItemTemplate>
+                                    <DataTemplate x:DataType="models:StorageNode">
+                                        <TextBlock Text="{x:Bind Name}" />
+                                    </DataTemplate>
+                                </BreadcrumbBar.ItemTemplate>
+                            </BreadcrumbBar>
+                        </StackPanel>
+                        <TextBlock
+                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                            Style="{StaticResource CaptionTextBlockStyle}"
+                            Text="{x:Bind ViewModel.CurrentSummaryText, Mode=OneWay}" />
+                    </StackPanel>
+                </Border>
+
+                <!-- Interactive Treemap -->
+                <controls:TreemapControl
+                    x:Name="StorageTreemap"
+                    Grid.Row="2"
+                    DeleteRequested="OnTreemapDeleteRequested"
+                    NodeDrillDownRequested="OnTreemapDrillDownRequested"
+                    OpenInExplorerRequested="OnTreemapOpenInExplorerRequested"
+                    RefreshToken="{x:Bind ViewModel.TreeVersion, Mode=OneWay}"
+                    RootNode="{x:Bind ViewModel.CurrentNode, Mode=OneWay}" />
+
+                <!-- Children Breakdown List -->
+                <ListView
+                    Grid.Row="3"
+                    ItemsSource="{x:Bind ViewModel.CurrentChildren}"
+                    SelectionMode="None">
+                    <ListView.ItemTemplate>
+                        <DataTemplate x:DataType="models:StorageNode">
+                            <Border Margin="0,0,0,6" Padding="10,8" Style="{StaticResource CmwCardStyle}">
+                                <Grid ColumnSpacing="12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+
+                                    <StackPanel Grid.Column="0" VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind FullPath}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+
+                                    <TextBlock
+                                        Grid.Column="1"
+                                        VerticalAlignment="Center"
+                                        Style="{StaticResource CmwNumericTextStyle}"
+                                        Text="{x:Bind SizeBytes, Converter={StaticResource ByteSizeConverter}}" />
+
+                                    <Button
+                                        Grid.Column="2"
+                                        Click="OnRowDrillDownClick"
+                                        Content="Open"
+                                        Style="{StaticResource CmwActionButtonStyle}"
+                                        Tag="{x:Bind}"
+                                        Visibility="{x:Bind IsDirectory, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                                    <StackPanel Grid.Column="3" Orientation="Horizontal" Spacing="6">
+                                        <Button
+                                            AutomationProperties.Name="Open in Explorer"
+                                            Click="OnRowExplorerClick"
+                                            Style="{StaticResource CmwIconButtonStyle}"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="Open in Explorer">
+                                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE838;" />
+                                        </Button>
+                                        <Button
+                                            AutomationProperties.Name="Move to Recycle Bin"
+                                            Click="OnRowDeleteClick"
+                                            Style="{StaticResource CmwIconButtonStyle}"
+                                            Tag="{x:Bind}"
+                                            ToolTipService.ToolTip="Move to Recycle Bin">
+                                            <FontIcon FontFamily="Segoe Fluent Icons" FontSize="14" Glyph="&#xE74D;" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>

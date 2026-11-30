@@ -1,0 +1,236 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="CleanMyWindows.App.Views.AppUninstallerPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:controls="using:CleanMyWindows.App.Controls"
+    xmlns:models="using:CleanMyWindows.Core.Models">
+
+    <Grid Padding="24" RowSpacing="16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Spacing="4">
+            <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="App Uninstaller" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource BodyTextBlockStyle}"
+                Text="Uninstall Win32, Store, Steam, and Epic applications and scan for leftover folders and registry keys." />
+        </StackPanel>
+
+        <controls:DryRunBanner Grid.Row="1" RequiresAdmin="True" />
+
+        <Border Grid.Row="2" Style="{StaticResource CmwCardStyle}">
+            <StackPanel Spacing="10">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <ToggleButton MinHeight="40" Click="OnFilterTabClick" Content="All" IsChecked="{x:Bind ViewModel.IsAllTab, Mode=OneWay}" Tag="All" />
+                    <ToggleButton MinHeight="40" Click="OnFilterTabClick" Content="Registry" IsChecked="{x:Bind ViewModel.IsRegistryTab, Mode=OneWay}" Tag="Registry" />
+                    <ToggleButton MinHeight="40" Click="OnFilterTabClick" Content="Steam" IsChecked="{x:Bind ViewModel.IsSteamTab, Mode=OneWay}" Tag="Steam" />
+                    <ToggleButton MinHeight="40" Click="OnFilterTabClick" Content="Epic" IsChecked="{x:Bind ViewModel.IsEpicTab, Mode=OneWay}" Tag="Epic" />
+                    <ToggleButton MinHeight="40" Click="OnFilterTabClick" Content="Store" IsChecked="{x:Bind ViewModel.IsStoreTab, Mode=OneWay}" Tag="Store" />
+
+                    <Button
+                        Command="{x:Bind ViewModel.LoadAppsCommand}"
+                        Content="Scan apps"
+                        Style="{StaticResource CmwPrimaryButtonStyle}" />
+
+                    <TextBox
+                        Width="210"
+                        VerticalAlignment="Center"
+                        PlaceholderText="Search app or publisher..."
+                        Text="{x:Bind ViewModel.SearchQuery, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" />
+
+                    <CheckBox
+                        VerticalAlignment="Center"
+                        Content="System components"
+                        IsChecked="{x:Bind ViewModel.ShowSystemComponents, Mode=TwoWay}" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+
+        <Grid Grid.Row="3">
+            <controls:EmptyStateCard
+                ActionCommand="{x:Bind ViewModel.LoadAppsCommand}"
+                ActionLabel="Load installed apps"
+                Description="Scans 64-bit/32-bit Registry Uninstall entries and Microsoft Store packages."
+                IconGlyph="&#xE74C;"
+                Title="Installed applications not loaded"
+                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:LoadingStateCard
+                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
+                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
+                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
+                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <controls:ErrorStateCard
+                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                RetryCommand="{x:Bind ViewModel.LoadAppsCommand}"
+                Title="Failed to load applications"
+                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+            <Grid
+                RowSpacing="12"
+                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <InfoBar
+                    Grid.Row="0"
+                    IsClosable="True"
+                    CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                    IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                    Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                    Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+
+                <Grid Grid.Row="1" ColumnSpacing="16">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="380" />
+                    </Grid.ColumnDefinitions>
+
+                    <ListView
+                        Grid.Column="0"
+                        ItemsSource="{x:Bind ViewModel.FilteredApps}"
+                        SelectedItem="{x:Bind ViewModel.SelectedApp, Mode=TwoWay}"
+                        SelectionMode="Single">
+                        <ListView.ItemTemplate>
+                            <DataTemplate x:DataType="models:AppEntry">
+                                <Border Margin="0,0,0,6" Padding="12" Style="{StaticResource CmwCardStyle}">
+                                    <Grid ColumnSpacing="12">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*" />
+                                            <ColumnDefinition Width="Auto" />
+                                            <ColumnDefinition Width="Auto" />
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Spacing="2">
+                                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" />
+                                            <StackPanel Orientation="Horizontal" Spacing="8">
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Publisher}" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorTertiaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Version}" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource CmwAccentTextBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Source}" />
+                                            </StackPanel>
+                                        </StackPanel>
+                                        <TextBlock
+                                            Grid.Column="1"
+                                            VerticalAlignment="Center"
+                                            Style="{StaticResource CmwNumericTextStyle}"
+                                            Text="{x:Bind EstimatedSizeBytes, Converter={StaticResource ByteSizeConverter}}" />
+                                        <controls:RiskBadge Grid.Column="2" Risk="{x:Bind Risk}" />
+                                    </Grid>
+                                </Border>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+
+                    <!-- Details & Leftovers Pane -->
+                    <Border Grid.Column="1" Style="{StaticResource CmwCardStyle}">
+                        <Grid RowSpacing="12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="*" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+
+                            <StackPanel
+                                Grid.Row="0"
+                                Spacing="4"
+                                Visibility="{x:Bind ViewModel.HasSelectedApp, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ViewModel.SelectedApp.Name, Mode=OneWay}" TextWrapping="Wrap" />
+                                <TextBlock
+                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                    Text="{x:Bind ViewModel.SelectedApp.InstallLocation, Mode=OneWay}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+
+                            <TextBlock
+                                Grid.Row="0"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource BodyTextBlockStyle}"
+                                Text="Select an application on the left to uninstall it or scan for leftover files and registry keys."
+                                TextWrapping="Wrap"
+                                Visibility="{x:Bind ViewModel.HasSelectedApp, Mode=OneWay, Converter={StaticResource InverseBoolToVisibilityConverter}}" />
+
+                            <StackPanel
+                                Grid.Row="1"
+                                Spacing="8"
+                                Visibility="{x:Bind ViewModel.HasSelectedApp, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <CheckBox Content="Prefer quiet uninstall when available" IsChecked="{x:Bind ViewModel.QuietUninstall, Mode=TwoWay}" />
+                                <StackPanel Orientation="Horizontal" Spacing="8">
+                                    <Button
+                                        Command="{x:Bind ViewModel.UninstallSelectedCommand}"
+                                        Content="{x:Bind ViewModel.UninstallButtonLabel, Mode=OneWay}"
+                                        Style="{StaticResource CmwPrimaryButtonStyle}" />
+                                    <Button
+                                        Command="{x:Bind ViewModel.ScanLeftoversCommand}"
+                                        Content="Scan leftovers"
+                                        Style="{StaticResource CmwActionButtonStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <ListView
+                                Grid.Row="2"
+                                ItemsSource="{x:Bind ViewModel.Leftovers}"
+                                SelectionMode="None"
+                                Visibility="{x:Bind ViewModel.HasLeftovers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                                <ListView.ItemTemplate>
+                                    <DataTemplate x:DataType="models:ScanItem">
+                                        <Grid ColumnSpacing="8" Padding="0,4">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="Auto" />
+                                                <ColumnDefinition Width="*" />
+                                                <ColumnDefinition Width="Auto" />
+                                            </Grid.ColumnDefinitions>
+                                            <CheckBox
+                                                Grid.Column="0"
+                                                MinWidth="36"
+                                                AutomationProperties.Name="{x:Bind Name}"
+                                                IsChecked="{x:Bind IsSelected, Mode=TwoWay}" />
+                                            <StackPanel Grid.Column="1" Spacing="2">
+                                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                    Style="{StaticResource CaptionTextBlockStyle}"
+                                                    Text="{x:Bind Path}"
+                                                    TextTrimming="CharacterEllipsis" />
+                                            </StackPanel>
+                                            <controls:RiskBadge Grid.Column="2" Risk="{x:Bind Risk}" />
+                                        </Grid>
+                                    </DataTemplate>
+                                </ListView.ItemTemplate>
+                            </ListView>
+
+                            <Button
+                                Grid.Row="3"
+                                Command="{x:Bind ViewModel.CleanLeftoversCommand}"
+                                Content="{x:Bind ViewModel.CleanLeftoversButtonLabel, Mode=OneWay}"
+                                IsEnabled="{x:Bind ViewModel.HasSelectedLeftovers, Mode=OneWay}"
+                                Style="{StaticResource CmwPrimaryButtonStyle}"
+                                Visibility="{x:Bind ViewModel.HasLeftovers, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Page>
