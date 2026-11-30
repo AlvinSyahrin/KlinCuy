@@ -2,6 +2,11 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.1.1] - 2026-12-01
+
+### Hotfix
+- Fixed `XamlParseException` on startup in `SmartScanPage.xaml` by replacing missing `SubtleButtonStyle` with `CmwActionButtonStyle`.
+
 ## [1.1.0] - 2026-12-01
 
 ### Smart Care Redesign & Visual Polish
