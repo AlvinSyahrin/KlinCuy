@@ -261,7 +261,7 @@ public sealed partial class AppUninstallerService : IAppUninstallerService
 
             if (!item.IsRegistry)
             {
-                var res = await _safetyGuard.DeleteFileSafelyAsync(item.Path, DeleteMode.RecycleBin, cancellationToken).ConfigureAwait(false);
+                var res = await _safetyGuard.DeleteFileSafelyAsync(item.Path, _options.LeftoverDeleteMode, cancellationToken).ConfigureAwait(false);
                 total.Merge(res);
                 continue;
             }
@@ -1026,7 +1026,8 @@ public sealed partial class AppUninstallerService : IAppUninstallerService
         string HkcuSoftwareRoot,
         string EpicManifestsDirectory,
         IReadOnlyList<string>? SteamRootOverrides,
-        bool IncludeStorePackages)
+        bool IncludeStorePackages,
+        DeleteMode LeftoverDeleteMode = DeleteMode.RecycleBin)
     {
         public static AppUninstallerOptions Default { get; } = new(
             Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),

@@ -339,7 +339,8 @@ public sealed class CleanersTests : IDisposable
             appData, localAppData, programData, @"HKCU\Software",
             Path.Combine(_sandbox, "Epic"),
             Array.Empty<string>(),
-            IncludeStorePackages: false);
+            IncludeStorePackages: false,
+            LeftoverDeleteMode: DeleteMode.Permanent);
         var service = new AppUninstallerService(guard, options);
 
         var entry = new AppEntry
