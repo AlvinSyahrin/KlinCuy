@@ -5,265 +5,868 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:controls="using:CleanMyWindows.App.Controls">
 
-    <ScrollViewer Padding="24">
-        <StackPanel MaxWidth="1120" Spacing="16">
-            <!-- Header -->
-            <StackPanel Spacing="4">
-                <TextBlock Style="{StaticResource TitleTextBlockStyle}" Text="Smart Scan" />
-                <TextBlock
-                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                    Style="{StaticResource BodyTextBlockStyle}"
-                    Text="Check junk caches, Windows Defender threats, startup impact, and system health in one scan." />
-            </StackPanel>
+    <Grid>
+        <ScrollViewer Padding="24,18,24,116">
+            <StackPanel MaxWidth="1120" Spacing="16">
+                <controls:DryRunBanner />
 
-            <controls:DryRunBanner />
+                <InfoBar
+                    IsClosable="True"
+                    CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
+                    IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
+                    Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
+                    Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
+                    Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
 
-            <InfoBar
-                IsClosable="True"
-                CloseButtonCommand="{x:Bind ViewModel.DismissResultBannerCommand}"
-                IsOpen="{x:Bind ViewModel.HasResultBanner, Mode=OneWay}"
-                Message="{x:Bind ViewModel.ResultBannerMessage, Mode=OneWay}"
-                Severity="{x:Bind ViewModel.ResultBannerSeverity, Mode=OneWay}"
-                Title="{x:Bind ViewModel.ResultBannerTitle, Mode=OneWay}" />
+                <!-- ========================================================= -->
+                <!-- IDLE STATE: Soft Glowing Hero + 5 Feature Preview Chips   -->
+                <!-- ========================================================= -->
+                <Grid
+                    Padding="0,12,0,0"
+                    Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <Grid.ChildrenTransitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition FromVerticalOffset="18" IsStaggeringEnabled="True" />
+                        </TransitionCollection>
+                    </Grid.ChildrenTransitions>
 
-            <!-- Empty Hero State -->
-            <Border
-                Padding="24"
-                Style="{StaticResource CmwCardStyle}"
-                Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <StackPanel
-                    MaxWidth="520"
-                    HorizontalAlignment="Center"
-                    Spacing="12">
-                    <Border
-                        Width="72"
-                        Height="72"
+                    <StackPanel
+                        MaxWidth="880"
                         HorizontalAlignment="Center"
-                        Background="{ThemeResource CmwAccentBrush}"
-                        CornerRadius="36">
-                        <FontIcon
-                            HorizontalAlignment="Center"
-                            VerticalAlignment="Center"
-                            FontFamily="Segoe Fluent Icons"
-                            FontSize="30"
-                            Foreground="{ThemeResource CmwOnAccentTextBrush}"
-                            Glyph="&#xE9D9;" />
-                    </Border>
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Style="{StaticResource SubtitleTextBlockStyle}"
-                        Text="Ready for a full system check"
-                        TextAlignment="Center" />
-                    <TextBlock
-                        HorizontalAlignment="Center"
-                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                        Style="{StaticResource BodyTextBlockStyle}"
-                        Text="Scans temporary junk, runs a Microsoft Defender quick scan, audits high-impact startup apps, and checks C: drive space and hung apps without changing anything automatically."
-                        TextAlignment="Center"
-                        TextWrapping="Wrap" />
-                    <Button
-                        HorizontalAlignment="Center"
-                        AutomationProperties.Name="Start Smart Scan"
-                        Command="{x:Bind ViewModel.ScanCommand}"
-                        Content="Scan PC now"
-                        Style="{StaticResource CmwPrimaryButtonStyle}" />
-                </StackPanel>
-            </Border>
+                        Spacing="22">
 
-            <!-- Loading State -->
-            <controls:LoadingStateCard
-                CancelCommand="{x:Bind ViewModel.CancelOperationCommand}"
-                IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
-                Message="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
-                Percent="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}"
-                Title="{x:Bind ViewModel.LoadingTitle, Mode=OneWay}"
-                Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+                        <!-- Soft Glowing Hero -->
+                        <StackPanel HorizontalAlignment="Center" Spacing="12">
+                            <Grid
+                                Width="124"
+                                Height="124"
+                                HorizontalAlignment="Center">
+                                <Ellipse
+                                    x:Name="HeroOuterHalo"
+                                    Width="124"
+                                    Height="124"
+                                    Fill="{ThemeResource CmwHeroHaloBrush}" />
+                                <Border
+                                    Width="92"
+                                    Height="92"
+                                    HorizontalAlignment="Center"
+                                    VerticalAlignment="Center"
+                                    Background="{ThemeResource CmwGlassCardBrush}"
+                                    BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="26">
+                                    <Image
+                                        Width="64"
+                                        Height="64"
+                                        Source="ms-appx:///Assets/KlinCuy.png"
+                                        Stretch="Uniform" />
+                                </Border>
+                            </Grid>
 
-            <!-- Error State -->
-            <controls:ErrorStateCard
-                ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
-                RetryCommand="{x:Bind ViewModel.ScanCommand}"
-                Title="Smart Scan stopped with an error"
-                Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
-
-            <!-- Ready State: 4 Summary Cards + Clean & Review Action -->
-            <StackPanel
-                Spacing="16"
-                Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
-                <StackPanel.ChildrenTransitions>
-                    <TransitionCollection>
-                        <EntranceThemeTransition FromVerticalOffset="16" IsStaggeringEnabled="True" />
-                    </TransitionCollection>
-                </StackPanel.ChildrenTransitions>
-
-                <Grid ColumnSpacing="16" RowSpacing="16">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto" />
-                        <RowDefinition Height="Auto" />
-                    </Grid.RowDefinitions>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*" />
-                        <ColumnDefinition Width="*" />
-                    </Grid.ColumnDefinitions>
-
-                    <!-- Card 1: Junk -->
-                    <Border Grid.Row="0" Grid.Column="0" Style="{StaticResource CmwCardStyle}">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <FontIcon
-                                    FontFamily="Segoe Fluent Icons"
-                                    FontSize="20"
-                                    Foreground="{ThemeResource CmwAccentTextBrush}"
-                                    Glyph="&#xE74D;" />
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Junk &amp; Caches" />
-                            </StackPanel>
                             <TextBlock
-                                Style="{StaticResource TitleTextBlockStyle}"
-                                Text="{x:Bind ViewModel.JunkFormattedSize, Mode=OneWay}" />
+                                HorizontalAlignment="Center"
+                                Style="{StaticResource TitleLargeTextBlockStyle}"
+                                Text="Smart Care for Windows"
+                                TextAlignment="Center" />
+
                             <TextBlock
+                                MaxWidth="620"
+                                HorizontalAlignment="Center"
                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                 Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind ViewModel.JunkCount, Mode=OneWay}" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="Reclaimable safe cache and temporary items"
+                                Text="Run one unified check across junk caches, Microsoft Defender threats, performance health, startup programs, and Downloads clutter without modifying anything automatically."
+                                TextAlignment="Center"
                                 TextWrapping="Wrap" />
-                            <Button
-                                Command="{x:Bind ViewModel.ReviewJunkCommand}"
-                                Content="Review Junk"
-                                Style="{StaticResource CmwActionButtonStyle}" />
                         </StackPanel>
-                    </Border>
 
-                    <!-- Card 2: Malware -->
-                    <Border Grid.Row="0" Grid.Column="1" Style="{StaticResource CmwCardStyle}">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <FontIcon
-                                    FontFamily="Segoe Fluent Icons"
-                                    FontSize="20"
-                                    Foreground="{ThemeResource CmwAccentTextBrush}"
-                                    Glyph="&#xEA18;" />
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Malware &amp; Threats" />
-                            </StackPanel>
-                            <TextBlock
-                                Style="{StaticResource TitleTextBlockStyle}"
-                                Text="{x:Bind ViewModel.ThreatCount, Mode=OneWay}" />
-                            <controls:RiskBadge Risk="{x:Bind ViewModel.MalwareSummaryRisk, Mode=OneWay}" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.MalwareSummaryDetail, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Command="{x:Bind ViewModel.ReviewMalwareCommand}"
-                                Content="Review Security"
-                                Style="{StaticResource CmwActionButtonStyle}" />
-                        </StackPanel>
-                    </Border>
+                        <!-- 5 Feature Preview Chips -->
+                        <Grid ColumnSpacing="12" RowSpacing="12">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto" />
+                                <RowDefinition Height="Auto" />
+                            </Grid.RowDefinitions>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
 
-                    <!-- Card 3: Startup -->
-                    <Border Grid.Row="1" Grid.Column="0" Style="{StaticResource CmwCardStyle}">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <FontIcon
-                                    FontFamily="Segoe Fluent Icons"
-                                    FontSize="20"
-                                    Foreground="{ThemeResource CmwAccentTextBrush}"
-                                    Glyph="&#xE7E8;" />
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Startup Programs" />
-                            </StackPanel>
-                            <TextBlock
-                                Style="{StaticResource TitleTextBlockStyle}"
-                                Text="{x:Bind ViewModel.StartupEnabledCount, Mode=OneWay}" />
-                            <StackPanel Orientation="Horizontal" Spacing="6">
-                                <TextBlock
-                                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                    Style="{StaticResource BodyTextBlockStyle}"
-                                    Text="High impact:" />
-                                <TextBlock
-                                    Style="{StaticResource BodyStrongTextBlockStyle}"
-                                    Text="{x:Bind ViewModel.StartupHighImpactCount, Mode=OneWay}" />
-                            </StackPanel>
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="Enabled entries running when Windows signs in"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Command="{x:Bind ViewModel.ReviewAutostartCommand}"
-                                Content="Review Startup"
-                                Style="{StaticResource CmwActionButtonStyle}" />
-                        </StackPanel>
-                    </Border>
+                            <!-- Chip 1: Cleanup -->
+                            <Border
+                                x:Name="IdleChipCleanup"
+                                Grid.Row="0"
+                                Grid.Column="0"
+                                Padding="14,12"
+                                Background="{ThemeResource CmwCleanupTintBrush}"
+                                BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_cleanup.png" />
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Cleanup" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Temp files &amp; caches" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
 
-                    <!-- Card 4: Performance & Disk Health -->
-                    <Border Grid.Row="1" Grid.Column="1" Style="{StaticResource CmwCardStyle}">
-                        <StackPanel Spacing="12">
-                            <StackPanel Orientation="Horizontal" Spacing="10">
-                                <FontIcon
-                                    FontFamily="Segoe Fluent Icons"
-                                    FontSize="20"
-                                    Foreground="{ThemeResource CmwAccentTextBrush}"
-                                    Glyph="&#xE9D9;" />
-                                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Performance &amp; Disk Health" />
-                            </StackPanel>
-                            <TextBlock
-                                Style="{StaticResource TitleTextBlockStyle}"
-                                Text="{x:Bind ViewModel.PerformanceHeadline, Mode=OneWay}" />
-                            <controls:RiskBadge Risk="{x:Bind ViewModel.PerformanceSummaryRisk, Mode=OneWay}" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource BodyTextBlockStyle}"
-                                Text="{x:Bind ViewModel.PerformanceSummaryDetail, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="{x:Bind ViewModel.PerformanceMetricsCaption, Mode=OneWay}"
-                                TextWrapping="Wrap" />
-                            <Button
-                                Command="{x:Bind ViewModel.ReviewPerformanceCommand}"
-                                Content="Review Performance"
-                                Style="{StaticResource CmwActionButtonStyle}" />
-                        </StackPanel>
-                    </Border>
+                            <!-- Chip 2: Protection -->
+                            <Border
+                                x:Name="IdleChipProtection"
+                                Grid.Row="0"
+                                Grid.Column="1"
+                                Padding="14,12"
+                                Background="{ThemeResource CmwProtectionTintBrush}"
+                                BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_protection.png" />
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Protection" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="Defender quick scan" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Chip 3: Performance -->
+                            <Border
+                                x:Name="IdleChipPerformance"
+                                Grid.Row="0"
+                                Grid.Column="2"
+                                Padding="14,12"
+                                Background="{ThemeResource CmwPerformanceTintBrush}"
+                                BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                BorderThickness="1"
+                                CornerRadius="14">
+                                <StackPanel Orientation="Horizontal" Spacing="12">
+                                    <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_performance.png" />
+                                    <StackPanel VerticalAlignment="Center" Spacing="2">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Performance" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="CPU, RAM &amp; C: health" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Bottom 2 Chips Centered -->
+                            <Grid
+                                Grid.Row="1"
+                                Grid.Column="0"
+                                Grid.ColumnSpan="3"
+                                MaxWidth="590"
+                                HorizontalAlignment="Center"
+                                ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+
+                                <Border
+                                    x:Name="IdleChipApps"
+                                    Grid.Column="0"
+                                    MinWidth="260"
+                                    Padding="14,12"
+                                    Background="{ThemeResource CmwAppsTintBrush}"
+                                    BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_applications.png" />
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Applications &amp; Startup" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="High-impact startup apps" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border
+                                    x:Name="IdleChipClutter"
+                                    Grid.Column="1"
+                                    MinWidth="260"
+                                    Padding="14,12"
+                                    Background="{ThemeResource CmwClutterTintBrush}"
+                                    BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                                    BorderThickness="1"
+                                    CornerRadius="14">
+                                    <StackPanel Orientation="Horizontal" Spacing="12">
+                                        <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_clutter.png" />
+                                        <StackPanel VerticalAlignment="Center" Spacing="2">
+                                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                            <TextBlock
+                                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                                Style="{StaticResource CaptionTextBlockStyle}"
+                                                Text="Large files &amp; promo mail" />
+                                        </StackPanel>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
                 </Grid>
 
-                <!-- Primary Action Bar -->
-                <Border Style="{StaticResource CmwCardStyle}">
+                <!-- ========================================================= -->
+                <!-- SCANNING STATE: Center Progress Card + Flanking 4 Cards   -->
+                <!-- ========================================================= -->
+                <StackPanel
+                    Spacing="16"
+                    Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel.ChildrenTransitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition FromVerticalOffset="14" IsStaggeringEnabled="True" />
+                        </TransitionCollection>
+                    </StackPanel.ChildrenTransitions>
+
+                    <!-- Top Row: Cleanup | Active Center Progress | Performance -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="1*" />
+                            <ColumnDefinition Width="2.1*" />
+                            <ColumnDefinition Width="1*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Flanking Left: Cleanup -->
+                        <Border
+                            x:Name="ScanCleanupCard"
+                            Grid.Column="0"
+                            MinHeight="288"
+                            Background="{ThemeResource CmwCleanupTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid Padding="18">
+                                <Image
+                                    Width="84"
+                                    Height="84"
+                                    Margin="0,-16,-16,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.88"
+                                    Source="ms-appx:///Assets/icon_cleanup.png" />
+                                <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Cleanup" />
+                                    <TextBlock
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.JunkFormattedSize, Mode=OneWay}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.CleanupScanStatus, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <!-- Center Active Stage Progress Card -->
+                        <Border
+                            x:Name="ScanCenterCard"
+                            Grid.Column="1"
+                            MinHeight="288"
+                            Padding="22"
+                            Background="{ThemeResource CmwActiveScanCenterBrush}"
+                            BorderBrush="{ThemeResource CmwActiveScanCenterBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <StackPanel Spacing="14">
+                                <StackPanel Spacing="6">
+                                    <StackPanel Orientation="Horizontal" Spacing="10">
+                                        <ProgressRing
+                                            Width="20"
+                                            Height="20"
+                                            IsActive="{x:Bind ViewModel.IsLoading, Mode=OneWay}" />
+                                        <TextBlock
+                                            Style="{StaticResource SubtitleTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.ActiveScanStageTitle, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.StatusMessage, Mode=OneWay}"
+                                        TextTrimming="CharacterEllipsis" />
+                                </StackPanel>
+
+                                <ProgressBar
+                                    IsIndeterminate="{x:Bind ViewModel.IsProgressIndeterminate, Mode=OneWay}"
+                                    Maximum="100"
+                                    Value="{x:Bind ViewModel.ProgressPercent, Mode=OneWay}" />
+
+                                <!-- Live Item Rows -->
+                                <StackPanel Spacing="8">
+                                    <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Cleanup &amp; System Caches" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.CleanupScanStatus, Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Windows Defender Quick Scan" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.ProtectionScanStatus, Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Performance &amp; Disk Health" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.PerformanceScanStatus, Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Applications &amp; Startup" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.StartupScanStatus, Mode=OneWay}" />
+                                    </Grid>
+                                    <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                        <TextBlock
+                                            HorizontalAlignment="Right"
+                                            Foreground="{ThemeResource CmwAccentTextBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.ClutterScanStatus, Mode=OneWay}" />
+                                    </Grid>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Flanking Right: Performance -->
+                        <Border
+                            x:Name="ScanPerformanceCard"
+                            Grid.Column="2"
+                            MinHeight="288"
+                            Background="{ThemeResource CmwPerformanceTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid Padding="18">
+                                <Image
+                                    Width="84"
+                                    Height="84"
+                                    Margin="0,-16,-16,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.88"
+                                    Source="ms-appx:///Assets/icon_performance.png" />
+                                <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Performance" />
+                                    <TextBlock
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.PerformanceHeadline, Mode=OneWay}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.PerformanceScanStatus, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Bottom Row: Applications & Startup | My Clutter & Gmail -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border
+                            x:Name="ScanAppsCard"
+                            Grid.Column="0"
+                            MinHeight="148"
+                            Background="{ThemeResource CmwAppsTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid Padding="18">
+                                <Image
+                                    Width="88"
+                                    Height="88"
+                                    Margin="0,-14,-14,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.88"
+                                    Source="ms-appx:///Assets/icon_applications.png" />
+                                <StackPanel VerticalAlignment="Bottom" Spacing="4">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Applications &amp; Startup" />
+                                    <TextBlock
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.StartupHeadline, Mode=OneWay}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.StartupScanStatus, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+
+                        <Border
+                            x:Name="ScanClutterCard"
+                            Grid.Column="1"
+                            MinHeight="148"
+                            Background="{ThemeResource CmwClutterTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid Padding="18">
+                                <Image
+                                    Width="88"
+                                    Height="88"
+                                    Margin="0,-14,-14,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.88"
+                                    Source="ms-appx:///Assets/icon_clutter.png" />
+                                <StackPanel VerticalAlignment="Bottom" Spacing="4">
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                    <TextBlock
+                                        Style="{StaticResource SubtitleTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.ClutterHeadline, Mode=OneWay}" />
+                                    <TextBlock
+                                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                        Style="{StaticResource CaptionTextBlockStyle}"
+                                        Text="{x:Bind ViewModel.ClutterScanStatus, Mode=OneWay}" />
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+
+                <!-- ========================================================= -->
+                <!-- ERROR STATE                                               -->
+                <!-- ========================================================= -->
+                <controls:ErrorStateCard
+                    ErrorMessage="{x:Bind ViewModel.ErrorMessage, Mode=OneWay}"
+                    RetryCommand="{x:Bind ViewModel.ScanCommand}"
+                    Title="Smart Care scan stopped with an error"
+                    Visibility="{x:Bind ViewModel.IsError, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+                <!-- ========================================================= -->
+                <!-- READY TO RUN STATE: 5 Frosted Glass Mosaic Cards          -->
+                <!-- ========================================================= -->
+                <StackPanel
+                    Spacing="16"
+                    Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}">
+                    <StackPanel.ChildrenTransitions>
+                        <TransitionCollection>
+                            <EntranceThemeTransition FromVerticalOffset="16" IsStaggeringEnabled="True" />
+                        </TransitionCollection>
+                    </StackPanel.ChildrenTransitions>
+
+                    <!-- Ready Header Bar -->
                     <Grid>
                         <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
                             <ColumnDefinition Width="*" />
                             <ColumnDefinition Width="Auto" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel VerticalAlignment="Center" Spacing="2">
-                            <TextBlock
-                                Style="{StaticResource BodyStrongTextBlockStyle}"
-                                Text="Ready to apply safe cleanup" />
-                            <TextBlock
-                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-                                Style="{StaticResource CaptionTextBlockStyle}"
-                                Text="KlinCuy cleans safe junk items and quarantines selected threats using your Dry-Run setting." />
-                        </StackPanel>
-                        <StackPanel
+
+                        <Button
+                            Grid.Column="0"
+                            Padding="10,6"
+                            AutomationProperties.Name="Start Over"
+                            Command="{x:Bind ViewModel.StartOverCommand}"
+                            Style="{StaticResource SubtleButtonStyle}">
+                            <StackPanel Orientation="Horizontal" Spacing="6">
+                                <FontIcon FontFamily="Segoe Fluent Icons" FontSize="12" Glyph="&#xE76B;" />
+                                <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="Start Over" />
+                            </StackPanel>
+                        </Button>
+
+                        <TextBlock
                             Grid.Column="1"
-                            Orientation="Horizontal"
-                            Spacing="8">
-                            <Button
-                                Command="{x:Bind ViewModel.ScanCommand}"
-                                Content="Rescan PC"
-                                Style="{StaticResource CmwActionButtonStyle}" />
-                            <Button
-                                Command="{x:Bind ViewModel.CleanAndReviewCommand}"
-                                Content="{x:Bind ViewModel.CleanAndReviewLabel, Mode=OneWay}"
-                                IsEnabled="{x:Bind ViewModel.HasAnyCleanableItems, Mode=OneWay}"
-                                Style="{StaticResource CmwPrimaryButtonStyle}" />
-                        </StackPanel>
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            Style="{StaticResource SubtitleTextBlockStyle}"
+                            Text="Your tasks are ready to run. Look what KlinCuy found:"
+                            TextAlignment="Center"
+                            TextWrapping="Wrap" />
+
+                        <Button
+                            Grid.Column="2"
+                            AutomationProperties.Name="Rescan PC"
+                            Command="{x:Bind ViewModel.ScanCommand}"
+                            Content="Rescan"
+                            Style="{StaticResource CmwActionButtonStyle}" />
                     </Grid>
-                </Border>
+
+                    <!-- Top Row: 3 Equal Frosted Glass Cards -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Card 1: Cleanup -->
+                        <Border
+                            x:Name="CleanupCard"
+                            Grid.Column="0"
+                            MinHeight="232"
+                            Background="{ThemeResource CmwCleanupTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid>
+                                <!-- Clipped Top-Right 3D PNG Emblem -->
+                                <Image
+                                    Width="96"
+                                    Height="96"
+                                    Margin="0,-10,-10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.92"
+                                    Source="ms-appx:///Assets/icon_cleanup.png" />
+
+                                <Grid Padding="18">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <CheckBox
+                                        Grid.Row="0"
+                                        MinWidth="0"
+                                        AutomationProperties.Name="Include Cleanup in Smart Care run"
+                                        IsChecked="{x:Bind ViewModel.IncludeJunk, Mode=TwoWay}">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Cleanup" />
+                                    </CheckBox>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,56,12" Spacing="4">
+                                        <TextBlock
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.JunkHeadline, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.JunkSubLabel, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Grid.Row="2"
+                                        HorizontalAlignment="Left"
+                                        MinHeight="34"
+                                        Padding="14,6"
+                                        AutomationProperties.Name="Review Cleanup"
+                                        Command="{x:Bind ViewModel.ReviewJunkCommand}"
+                                        Content="Review" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 2: Protection -->
+                        <Border
+                            x:Name="ProtectionCard"
+                            Grid.Column="1"
+                            MinHeight="232"
+                            Background="{ThemeResource CmwProtectionTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid>
+                                <Image
+                                    Width="96"
+                                    Height="96"
+                                    Margin="0,-10,-10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.92"
+                                    Source="ms-appx:///Assets/icon_protection.png" />
+
+                                <Grid Padding="18">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <CheckBox
+                                        Grid.Row="0"
+                                        MinWidth="0"
+                                        AutomationProperties.Name="Include Protection in Smart Care run"
+                                        IsChecked="{x:Bind ViewModel.IncludeMalware, Mode=TwoWay}">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Protection" />
+                                    </CheckBox>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,56,12" Spacing="6">
+                                        <TextBlock
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.ProtectionHeadline, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <controls:RiskBadge Risk="{x:Bind ViewModel.MalwareSummaryRisk, Mode=OneWay}" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.MalwareSummaryDetail, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Grid.Row="2"
+                                        HorizontalAlignment="Left"
+                                        MinHeight="34"
+                                        Padding="14,6"
+                                        AutomationProperties.Name="Review Protection"
+                                        Command="{x:Bind ViewModel.ReviewMalwareCommand}"
+                                        Content="Review" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 3: Performance -->
+                        <Border
+                            x:Name="PerformanceCard"
+                            Grid.Column="2"
+                            MinHeight="232"
+                            Background="{ThemeResource CmwPerformanceTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid>
+                                <Image
+                                    Width="96"
+                                    Height="96"
+                                    Margin="0,-10,-10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.92"
+                                    Source="ms-appx:///Assets/icon_performance.png" />
+
+                                <Grid Padding="18">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <CheckBox
+                                        Grid.Row="0"
+                                        MinWidth="0"
+                                        AutomationProperties.Name="Include Performance in Smart Care run"
+                                        IsChecked="{x:Bind ViewModel.IncludePerformance, Mode=TwoWay}">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Performance" />
+                                    </CheckBox>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,56,12" Spacing="6">
+                                        <TextBlock
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.PerformanceHeadline, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <controls:RiskBadge Risk="{x:Bind ViewModel.PerformanceSummaryRisk, Mode=OneWay}" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource CaptionTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.PerformanceSummaryDetail, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Grid.Row="2"
+                                        HorizontalAlignment="Left"
+                                        MinHeight="34"
+                                        Padding="14,6"
+                                        AutomationProperties.Name="Review Performance"
+                                        Command="{x:Bind ViewModel.ReviewPerformanceCommand}"
+                                        Content="Review" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+
+                    <!-- Bottom Row: 2 Equal Wide Frosted Glass Cards -->
+                    <Grid ColumnSpacing="16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Card 4: Applications & Startup -->
+                        <Border
+                            x:Name="AppsCard"
+                            Grid.Column="0"
+                            MinHeight="216"
+                            Background="{ThemeResource CmwAppsTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid>
+                                <Image
+                                    Width="104"
+                                    Height="104"
+                                    Margin="0,-10,-10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.92"
+                                    Source="ms-appx:///Assets/icon_applications.png" />
+
+                                <Grid Padding="18">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <CheckBox
+                                        Grid.Row="0"
+                                        MinWidth="0"
+                                        AutomationProperties.Name="Include Applications and Startup in Smart Care run"
+                                        IsChecked="{x:Bind ViewModel.IncludeStartup, Mode=TwoWay}">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="Applications &amp; Startup" />
+                                    </CheckBox>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,72,12" Spacing="4">
+                                        <TextBlock
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.StartupHeadline, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.StartupSubLabel, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Grid.Row="2"
+                                        HorizontalAlignment="Left"
+                                        MinHeight="34"
+                                        Padding="14,6"
+                                        AutomationProperties.Name="Review Applications and Startup"
+                                        Command="{x:Bind ViewModel.ReviewAutostartCommand}"
+                                        Content="Review" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+
+                        <!-- Card 5: My Clutter & Gmail -->
+                        <Border
+                            x:Name="ClutterCard"
+                            Grid.Column="1"
+                            MinHeight="216"
+                            Background="{ThemeResource CmwClutterTintBrush}"
+                            BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                            BorderThickness="1"
+                            CornerRadius="16">
+                            <Grid>
+                                <Image
+                                    Width="104"
+                                    Height="104"
+                                    Margin="0,-10,-10,0"
+                                    HorizontalAlignment="Right"
+                                    VerticalAlignment="Top"
+                                    Opacity="0.92"
+                                    Source="ms-appx:///Assets/icon_clutter.png" />
+
+                                <Grid Padding="18">
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+
+                                    <CheckBox
+                                        Grid.Row="0"
+                                        MinWidth="0"
+                                        AutomationProperties.Name="Include My Clutter and Gmail in Smart Care run"
+                                        IsChecked="{x:Bind ViewModel.IncludeClutter, Mode=TwoWay}">
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                    </CheckBox>
+
+                                    <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,72,12" Spacing="4">
+                                        <TextBlock
+                                            FontSize="26"
+                                            FontWeight="SemiBold"
+                                            Text="{x:Bind ViewModel.ClutterHeadline, Mode=OneWay}"
+                                            TextTrimming="CharacterEllipsis" />
+                                        <TextBlock
+                                            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                            Style="{StaticResource BodyTextBlockStyle}"
+                                            Text="{x:Bind ViewModel.ClutterSubLabel, Mode=OneWay}"
+                                            TextWrapping="Wrap" />
+                                    </StackPanel>
+
+                                    <Button
+                                        Grid.Row="2"
+                                        HorizontalAlignment="Left"
+                                        MinHeight="34"
+                                        Padding="14,6"
+                                        AutomationProperties.Name="Review My Clutter and Gmail"
+                                        Command="{x:Bind ViewModel.ReviewClutterCommand}"
+                                        Content="Review" />
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </StackPanel>
             </StackPanel>
-        </StackPanel>
-    </ScrollViewer>
+        </ScrollViewer>
+
+        <!-- ============================================================= -->
+        <!-- FLOATING CIRCULAR CTA BUTTONS (Bottom Center, 76x76)          -->
+        <!-- ============================================================= -->
+        <Button
+            x:Name="IdleScanFab"
+            Margin="0,0,0,22"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            AutomationProperties.Name="Start Smart Care Scan"
+            Command="{x:Bind ViewModel.ScanCommand}"
+            Content="Scan"
+            Style="{StaticResource CmwFloatingCtaButtonStyle}"
+            ToolTipService.ToolTip="Run a unified Smart Care check across all 5 modules"
+            Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <Button
+            x:Name="ScanningStopFab"
+            Margin="0,0,0,22"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            AutomationProperties.Name="Stop Smart Care Scan"
+            Command="{x:Bind ViewModel.CancelOperationCommand}"
+            Content="Stop"
+            Style="{StaticResource CmwFloatingCtaButtonStyle}"
+            ToolTipService.ToolTip="Stop the current Smart Care scan"
+            Visibility="{x:Bind ViewModel.IsLoading, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+
+        <Button
+            x:Name="ReadyRunFab"
+            Margin="0,0,0,22"
+            HorizontalAlignment="Center"
+            VerticalAlignment="Bottom"
+            AutomationProperties.Name="{x:Bind ViewModel.CleanAndReviewLabel, Mode=OneWay}"
+            Command="{x:Bind ViewModel.CleanAndReviewCommand}"
+            Content="Run"
+            IsEnabled="{x:Bind ViewModel.CanRunSmartCare, Mode=OneWay}"
+            Style="{StaticResource CmwFloatingCtaButtonStyle}"
+            ToolTipService.ToolTip="{x:Bind ViewModel.CleanAndReviewLabel, Mode=OneWay}"
+            Visibility="{x:Bind ViewModel.IsReady, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
+    </Grid>
 </Page>

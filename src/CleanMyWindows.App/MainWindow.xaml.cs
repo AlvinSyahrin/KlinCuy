@@ -1,3 +1,4 @@
+using CleanMyWindows.App.Controls;
 using CleanMyWindows.App.Services;
 using CleanMyWindows.App.ViewModels;
 using CleanMyWindows.App.Views;
@@ -87,6 +88,7 @@ public sealed partial class MainWindow : Window
     {
         _dialogService.XamlRoot = RootGrid.XamlRoot;
         UpdateTitleBarInsets();
+        ApplyShellCanvasBrushes();
         UpdateTitleBarColors();
 
         if (!_hasStartedSessionUpdateCheck)
@@ -188,9 +190,29 @@ public sealed partial class MainWindow : Window
         {
             SystemBackdrop = new DesktopAcrylicBackdrop();
         }
-        else if (Application.Current.Resources.TryGetValue("SolidBackgroundFillColorBaseBrush", out var brush) && brush is Brush solid)
+    }
+
+    private void ApplyShellCanvasBrushes()
+    {
+        if (ThemeResourceHelper.ResolveBrush(RootGrid, "CmwShellCanvasBrush") is Brush canvasBrush)
         {
-            RootGrid.Background = solid;
+            RootGrid.Background = canvasBrush;
+        }
+
+        if (ThemeResourceHelper.ResolveBrush(RootGrid, "CmwContentSurfaceBrush") is Brush contentBrush)
+        {
+            ContentHostBorder.Background = contentBrush;
+        }
+
+        if (ThemeResourceHelper.ResolveBrush(RootGrid, "CmwGlassCardBorderBrush") is Brush borderBrush)
+        {
+            ContentHostBorder.BorderBrush = borderBrush;
+            VersionPillBorder.BorderBrush = borderBrush;
+        }
+
+        if (ThemeResourceHelper.ResolveBrush(RootGrid, "CmwVersionPillBrush") is Brush pillBrush)
+        {
+            VersionPillBorder.Background = pillBrush;
         }
     }
 
@@ -207,13 +229,17 @@ public sealed partial class MainWindow : Window
                 AppWindow.SetIcon(iconPath);
             }
 
-            AppWindow.Resize(new SizeInt32(1280, 820));
+            var displayArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary);
+            int targetWidth = displayArea is not null ? Math.Min(1280, Math.Max(960, displayArea.WorkArea.Width - 48)) : 1280;
+            int targetHeight = displayArea is not null ? Math.Min(820, Math.Max(640, displayArea.WorkArea.Height - 40)) : 820;
+            AppWindow.Resize(new SizeInt32(targetWidth, targetHeight));
             AppWindow.Changed += OnAppWindowChanged;
         }
     }
 
     private void OnRootActualThemeChanged(FrameworkElement sender, object args)
     {
+        ApplyShellCanvasBrushes();
         UpdateTitleBarColors();
     }
 
@@ -283,6 +309,7 @@ public sealed partial class MainWindow : Window
         {
             RootGrid.RequestedTheme = theme;
         }
+        ApplyShellCanvasBrushes();
         UpdateTitleBarColors();
     }
 

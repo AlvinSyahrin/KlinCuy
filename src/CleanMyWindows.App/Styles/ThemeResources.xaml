@@ -12,15 +12,15 @@
 
             <SolidColorBrush x:Key="CmwAccentBrush" Color="#0EA5A4" />
             <SolidColorBrush x:Key="CmwAccentTextBrush" Color="#0F766E" />
-            <SolidColorBrush x:Key="CmwOnAccentTextBrush" Color="#042F2E" />
+            <SolidColorBrush x:Key="CmwOnAccentTextBrush" Color="#FFFFFF" />
             <SolidColorBrush x:Key="AccentTextFillColorPrimaryBrush" Color="#0F766E" />
-            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#042F2E" />
-            <SolidColorBrush x:Key="AccentButtonBackground" Color="#0EA5A4" />
-            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#0D9488" />
-            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#0F766E" />
-            <SolidColorBrush x:Key="AccentButtonForeground" Color="#042F2E" />
-            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#042F2E" />
-            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#042F2E" />
+            <SolidColorBrush x:Key="TextOnAccentFillColorPrimaryBrush" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonBackground" Color="#0F766E" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPointerOver" Color="#115E59" />
+            <SolidColorBrush x:Key="AccentButtonBackgroundPressed" Color="#134E4A" />
+            <SolidColorBrush x:Key="AccentButtonForeground" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPointerOver" Color="#FFFFFF" />
+            <SolidColorBrush x:Key="AccentButtonForegroundPressed" Color="#FFFFFF" />
 
             <SolidColorBrush x:Key="CmwSafeBrush" Color="#15803D" />
             <SolidColorBrush x:Key="CmwSafeTintBrush" Color="#DCFCE7" />
@@ -30,6 +30,59 @@
             <SolidColorBrush x:Key="CmwCriticalTintBrush" Color="#FEE2E2" />
             <SolidColorBrush x:Key="CmwDryRunAccentBrush" Color="#0F766E" />
             <SolidColorBrush x:Key="CmwRiskBorderBrush" Color="#1F000000" />
+
+            <!-- Frost Light shell canvas and frosted glass palette -->
+            <LinearGradientBrush x:Key="CmwShellCanvasBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#EBF1F5F9" Offset="0.0" />
+                <GradientStop Color="#EBE6F0FA" Offset="0.52" />
+                <GradientStop Color="#EBE0F2FE" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="CmwContentSurfaceBrush" Color="#66FFFFFF" />
+            <SolidColorBrush x:Key="CmwGlassCardBrush" Color="#E6FFFFFF" />
+            <SolidColorBrush x:Key="CmwGlassCardBorderBrush" Color="#CBD5E1" />
+            <SolidColorBrush x:Key="CmwVersionPillBrush" Color="#D9E2EC" />
+            <SolidColorBrush x:Key="CmwVersionPillForegroundBrush" Color="#0F172A" />
+
+            <LinearGradientBrush x:Key="CmwPrimaryCtaBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#1D4ED8" Offset="0.0" />
+                <GradientStop Color="#0E7490" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwPrimaryCtaHoverBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#2563EB" Offset="0.0" />
+                <GradientStop Color="#0369A1" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CmwPrimaryCtaBorderBrush" Color="#FFFFFFFF" />
+            <SolidColorBrush x:Key="CmwPrimaryCtaForegroundBrush" Color="#FFFFFFFF" />
+
+            <LinearGradientBrush x:Key="CmwActiveScanCenterBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#F2EFF6FF" Offset="0.0" />
+                <GradientStop Color="#F2E0F2FE" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CmwActiveScanCenterBorderBrush" Color="#7DD3FC" />
+            <SolidColorBrush x:Key="CmwHeroHaloBrush" Color="#2E0284C7" />
+
+            <!-- 5 Semantic Smart Care Card Tint Brushes (Frost Light) -->
+            <LinearGradientBrush x:Key="CmwCleanupTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+                <GradientStop Color="#1A10B981" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwProtectionTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+                <GradientStop Color="#1AF43F5E" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwPerformanceTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+                <GradientStop Color="#1AF59E0B" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwAppsTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+                <GradientStop Color="#1A3B82F6" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwClutterTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E6FFFFFF" Offset="0.0" />
+                <GradientStop Color="#1A06B6D4" Offset="1.0" />
+            </LinearGradientBrush>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="Dark">
@@ -58,6 +111,59 @@
             <SolidColorBrush x:Key="CmwCriticalTintBrush" Color="#667F1D1D" />
             <SolidColorBrush x:Key="CmwDryRunAccentBrush" Color="#2DD4BF" />
             <SolidColorBrush x:Key="CmwRiskBorderBrush" Color="#24FFFFFF" />
+
+            <!-- Ocean Dark shell canvas and frosted glass palette -->
+            <LinearGradientBrush x:Key="CmwShellCanvasBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E80A1426" Offset="0.0" />
+                <GradientStop Color="#E80F2442" Offset="0.52" />
+                <GradientStop Color="#E80D3554" Offset="1.0" />
+            </LinearGradientBrush>
+
+            <SolidColorBrush x:Key="CmwContentSurfaceBrush" Color="#12FFFFFF" />
+            <SolidColorBrush x:Key="CmwGlassCardBrush" Color="#16FFFFFF" />
+            <SolidColorBrush x:Key="CmwGlassCardBorderBrush" Color="#28FFFFFF" />
+            <SolidColorBrush x:Key="CmwVersionPillBrush" Color="#26FFFFFF" />
+            <SolidColorBrush x:Key="CmwVersionPillForegroundBrush" Color="#F1F5F9" />
+
+            <LinearGradientBrush x:Key="CmwPrimaryCtaBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#1D4ED8" Offset="0.0" />
+                <GradientStop Color="#0E7490" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwPrimaryCtaHoverBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#2563EB" Offset="0.0" />
+                <GradientStop Color="#0891B2" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CmwPrimaryCtaBorderBrush" Color="#88FFFFFF" />
+            <SolidColorBrush x:Key="CmwPrimaryCtaForegroundBrush" Color="#FFFFFFFF" />
+
+            <LinearGradientBrush x:Key="CmwActiveScanCenterBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#E60F3D5E" Offset="0.0" />
+                <GradientStop Color="#E61E3A8A" Offset="1.0" />
+            </LinearGradientBrush>
+            <SolidColorBrush x:Key="CmwActiveScanCenterBorderBrush" Color="#5538BDF8" />
+            <SolidColorBrush x:Key="CmwHeroHaloBrush" Color="#3306B6D4" />
+
+            <!-- 5 Semantic Smart Care Card Tint Brushes (Ocean Dark) -->
+            <LinearGradientBrush x:Key="CmwCleanupTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                <GradientStop Color="#2610B981" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwProtectionTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                <GradientStop Color="#26F43F5E" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwPerformanceTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                <GradientStop Color="#26F59E0B" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwAppsTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                <GradientStop Color="#263B82F6" Offset="1.0" />
+            </LinearGradientBrush>
+            <LinearGradientBrush x:Key="CmwClutterTintBrush" StartPoint="0.5,0" EndPoint="0.5,1">
+                <GradientStop Color="#14FFFFFF" Offset="0.0" />
+                <GradientStop Color="#2606B6D4" Offset="1.0" />
+            </LinearGradientBrush>
         </ResourceDictionary>
 
         <ResourceDictionary x:Key="HighContrast">
@@ -73,6 +179,28 @@
             <SolidColorBrush x:Key="CmwCriticalTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
             <SolidColorBrush x:Key="CmwDryRunAccentBrush" Color="{ThemeResource SystemColorHotlightColor}" />
             <SolidColorBrush x:Key="CmwRiskBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+
+            <SolidColorBrush x:Key="CmwShellCanvasBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwContentSurfaceBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwGlassCardBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwGlassCardBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CmwVersionPillBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwVersionPillForegroundBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+
+            <SolidColorBrush x:Key="CmwPrimaryCtaBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CmwPrimaryCtaHoverBrush" Color="{ThemeResource SystemColorHighlightColor}" />
+            <SolidColorBrush x:Key="CmwPrimaryCtaBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CmwPrimaryCtaForegroundBrush" Color="{ThemeResource SystemColorHighlightTextColor}" />
+
+            <SolidColorBrush x:Key="CmwActiveScanCenterBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwActiveScanCenterBorderBrush" Color="{ThemeResource SystemColorWindowTextColor}" />
+            <SolidColorBrush x:Key="CmwHeroHaloBrush" Color="{ThemeResource SystemColorWindowColor}" />
+
+            <SolidColorBrush x:Key="CmwCleanupTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwProtectionTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwPerformanceTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwAppsTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
+            <SolidColorBrush x:Key="CmwClutterTintBrush" Color="{ThemeResource SystemColorWindowColor}" />
         </ResourceDictionary>
     </ResourceDictionary.ThemeDictionaries>
 
@@ -83,6 +211,69 @@
         <Setter Property="BorderThickness" Value="1" />
         <Setter Property="CornerRadius" Value="8" />
         <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style x:Key="CmwGlassCardStyle" TargetType="Border">
+        <Setter Property="Background" Value="{ThemeResource CmwGlassCardBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CmwGlassCardBorderBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="16" />
+    </Style>
+
+    <Style x:Key="CmwFloatingCtaButtonStyle" TargetType="Button">
+        <Setter Property="Width" Value="76" />
+        <Setter Property="Height" Value="76" />
+        <Setter Property="CornerRadius" Value="38" />
+        <Setter Property="Padding" Value="0" />
+        <Setter Property="Background" Value="{ThemeResource CmwPrimaryCtaBrush}" />
+        <Setter Property="BorderBrush" Value="{ThemeResource CmwPrimaryCtaBorderBrush}" />
+        <Setter Property="BorderThickness" Value="2" />
+        <Setter Property="Foreground" Value="{ThemeResource CmwPrimaryCtaForegroundBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="FontSize" Value="15" />
+        <Setter Property="HorizontalContentAlignment" Value="Center" />
+        <Setter Property="VerticalContentAlignment" Value="Center" />
+        <Setter Property="Template">
+            <Setter.Value>
+                <ControlTemplate TargetType="Button">
+                    <Grid>
+                        <VisualStateManager.VisualStateGroups>
+                            <VisualStateGroup x:Name="CommonStates">
+                                <VisualState x:Name="Normal" />
+                                <VisualState x:Name="PointerOver">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Background" Value="{ThemeResource CmwPrimaryCtaHoverBrush}" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Pressed">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Opacity" Value="0.88" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                                <VisualState x:Name="Disabled">
+                                    <VisualState.Setters>
+                                        <Setter Target="RootBorder.Opacity" Value="0.45" />
+                                    </VisualState.Setters>
+                                </VisualState>
+                            </VisualStateGroup>
+                        </VisualStateManager.VisualStateGroups>
+                        <Border
+                            x:Name="RootBorder"
+                            Background="{TemplateBinding Background}"
+                            BorderBrush="{TemplateBinding BorderBrush}"
+                            BorderThickness="{TemplateBinding BorderThickness}"
+                            CornerRadius="{TemplateBinding CornerRadius}">
+                            <ContentPresenter
+                                HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                VerticalAlignment="{TemplateBinding VerticalContentAlignment}"
+                                Content="{TemplateBinding Content}"
+                                ContentTemplate="{TemplateBinding ContentTemplate}"
+                                Foreground="{TemplateBinding Foreground}" />
+                        </Border>
+                    </Grid>
+                </ControlTemplate>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style x:Key="CmwActionButtonStyle" BasedOn="{StaticResource DefaultButtonStyle}" TargetType="Button">

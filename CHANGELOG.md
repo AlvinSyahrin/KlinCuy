@@ -2,6 +2,14 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.1.0] - 2026-12-01
+
+### Smart Care Redesign & Visual Polish
+- Redesigned **Smart Scan** into the **Smart Care 5-card mosaic** across Idle, Active Scanning, and Ready-to-Run states with a soft glowing hero, live multi-stage scanning center card, per-module inclusion checkboxes (`Cleanup`, `Protection`, `Performance`, `Applications & Startup`, `My Clutter & Gmail`), direct `Review` shortcuts, and floating circular `Scan` / `Stop` / `Run` CTA buttons.
+- Added **Ocean Dark** (`#0A1426` -> `#0F2442` -> `#0D3554`) and **Frost Light** (`#F1F5F9` -> `#E6F0FA` -> `#E0F2FE`) theme-aware shell canvas gradients, frosted glass card surfaces, Azure-Cyan CTA gradients, and 5 semantic card tint brushes while preserving WCAG AA contrast and High Contrast support across all pages.
+- Added custom 3D PNG module emblems (`icon_cleanup.png`, `icon_protection.png`, `icon_performance.png`, `icon_applications.png`, `icon_clutter.png`) in the sidebar navigation rail and Smart Care mosaic cards, plus a `v1.1.0` version pill in the title bar.
+- Added smooth `EntranceThemeTransition` and Composition pointer hover animations on Smart Care cards and CTA buttons with clean detachment on `Unloaded`.
+
 ## [1.0.3] - 2026-11-30
 
 ### Single-Instance & Layout Fix

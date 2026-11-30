@@ -8,6 +8,6 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <Company>KlinCuy</Company>
     <Product>KlinCuy</Product>
-    <Version>1.0.3</Version>
+    <Version>1.1.0</Version>
   </PropertyGroup>
 </Project>
