@@ -3,7 +3,6 @@ using CleanMyWindows.App.ViewModels;
 using CleanMyWindows.Core.Contracts;
 using CleanMyWindows.Core.Safety;
 using CleanMyWindows.Core.Utilities;
-using CleanMyWindows.Gmail;
 using CleanMyWindows.Platform.Autostart;
 using CleanMyWindows.Platform.Cleaners;
 using CleanMyWindows.Platform.ContextMenu;
@@ -132,7 +131,7 @@ public partial class App : Application
         services.AddSingleton<NavigationService>();
         services.AddSingleton<DialogService>();
 
-        // Platform & Gmail Services
+        // Platform Services
         services.AddSingleton<IJunkCleanerService, JunkCleanerService>();
         services.AddSingleton<IMalwareScannerService, MalwareScannerService>();
         services.AddSingleton<IAppUninstallerService, AppUninstallerService>();
@@ -143,7 +142,6 @@ public partial class App : Application
         services.AddSingleton<IContextMenuService, ContextMenuService>();
         services.AddSingleton<IPersistenceDetectorService, PersistenceDetectorService>();
         services.AddSingleton<IPerformanceOptimizerService, PerformanceOptimizerService>();
-        services.AddSingleton<IGmailCleanerService, GmailCleanerService>();
 
         // ViewModels
         services.AddSingleton<SmartScanViewModel>();
@@ -157,7 +155,6 @@ public partial class App : Application
         services.AddSingleton<ContextMenuViewModel>();
         services.AddSingleton<PersistenceViewModel>();
         services.AddSingleton<PerformanceViewModel>();
-        services.AddSingleton<GmailCleanerViewModel>();
         services.AddSingleton<HistorySettingsViewModel>();
 
         // Shell Window

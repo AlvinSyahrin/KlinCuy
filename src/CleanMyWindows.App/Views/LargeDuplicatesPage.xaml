@@ -109,6 +109,7 @@
                 ActionLabel="Scan folders"
                 Description="Scans your chosen folders for files larger than 100 MB and identical duplicate files."
                 IconGlyph="&#xE8B7;"
+                IconSource="ms-appx:///Assets/icon_clutter.png"
                 Title="No scan results yet"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

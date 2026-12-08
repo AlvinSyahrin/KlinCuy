@@ -13,6 +13,13 @@ namespace CleanMyWindows.App.ViewModels;
 
 public sealed partial class HistorySettingsViewModel : PageViewModelBase
 {
+    private const string CurrentReleaseSummary =
+        "What's new in v1.2.0:\n" +
+        "- Unified Ocean Dark & Frost Light frosted glass surfaces with Azure-Cyan primary buttons across all pages\n" +
+        "- Custom 3D icons across all 12 navigation items and empty state hero cards\n" +
+        "- Always-visible release notes right below Check for Updates\n" +
+        "- Streamlined local Windows cleaning (Gmail Cleaner removed)";
+
     private readonly AppSettingsService _settingsService;
     private readonly ISecretStore _secretStore;
     private readonly DialogService _dialogService;
@@ -96,6 +103,8 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
 
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(DownloadAndInstallUpdateCommand))]
+    [NotifyPropertyChangedFor(nameof(ReleaseNotesDisplay))]
+    [NotifyPropertyChangedFor(nameof(ReleaseNotesTitle))]
     private bool _isUpdateAvailable;
 
     [ObservableProperty]
@@ -112,7 +121,20 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
     private double _updateProgress;
 
     [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(ReleaseNotesDisplay))]
     private string _releaseNotesPreview = string.Empty;
+
+    public string ReleaseNotesTitle =>
+        IsUpdateAvailable && _latestUpdate is not null && !string.IsNullOrWhiteSpace(_latestUpdate.LatestVersion)
+            ? $"Release notes (v{_latestUpdate.LatestVersion.TrimStart('v', 'V')})"
+            : $"Release notes (v{_updateService.CurrentVersion.TrimStart('v', 'V')})";
+
+    public string ReleaseNotesDisplay =>
+        IsUpdateAvailable
+            ? (string.IsNullOrWhiteSpace(ReleaseNotesPreview)
+                ? "Release notes were not included for this release. Open GitHub Releases for full details."
+                : ReleaseNotesPreview)
+            : CurrentReleaseSummary;
 
     [ObservableProperty]
     private string _releasesPageUrl = AppUpdateService.FallbackReleasesUrl;
@@ -160,6 +182,8 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
             }
 
             DownloadAndInstallUpdateCommand.NotifyCanExecuteChanged();
+            OnPropertyChanged(nameof(ReleaseNotesTitle));
+            OnPropertyChanged(nameof(ReleaseNotesDisplay));
         });
     }
 
@@ -171,7 +195,7 @@ public sealed partial class HistorySettingsViewModel : PageViewModelBase
         }
 
         string trimmed = notes.Trim();
-        return trimmed.Length > 360 ? trimmed[..357] + "..." : trimmed;
+        return trimmed.Length > 1000 ? trimmed[..997] + "..." : trimmed;
     }
 
     private CancellationTokenSource BeginUpdateCts()

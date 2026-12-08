@@ -46,7 +46,6 @@ public sealed partial class MainWindow : Window
         ["context-menu"] = typeof(ContextMenuPage),
         ["persistence"] = typeof(PersistencePage),
         ["Performance"] = typeof(PerformancePage),
-        ["gmail-cleaner"] = typeof(GmailCleanerPage),
         ["history-settings"] = typeof(HistorySettingsPage),
     };
 

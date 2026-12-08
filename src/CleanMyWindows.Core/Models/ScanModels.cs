@@ -348,37 +348,6 @@ public sealed class StorageNode
     public double FractionOfParent => Parent is { SizeBytes: > 0 } p ? (double)SizeBytes / p.SizeBytes : 1d;
 }
 
-public enum GmailCategoryType
-{
-    Promotions = 0,
-    Social = 1,
-    Updates = 2,
-    Forums = 3,
-    Spam = 4,
-    LargeAttachments = 5,
-}
-
-/// <summary>Per-category summary for the Gmail cleaner.</summary>
-public partial class GmailCategorySummary : ObservableObject
-{
-    public GmailCategoryType Category { get; init; }
-
-    /// <summary>Gmail search query used, e.g. <c>category:promotions older_than:30d</c>.</summary>
-    public string Query { get; init; } = string.Empty;
-
-    public int MessageCount { get; init; }
-
-    /// <summary>True when <see cref="MessageCount"/> hit the API cap and is a lower bound.</summary>
-    public bool IsEstimate { get; init; }
-
-    public long EstimatedSizeBytes { get; init; }
-    public IReadOnlyList<string> TopSenders { get; init; } = Array.Empty<string>();
-    public RiskLevel Risk { get; init; } = RiskLevel.Safe;
-
-    [ObservableProperty]
-    private bool _isSelected;
-}
-
 public enum BackupKind
 {
     Registry = 0,

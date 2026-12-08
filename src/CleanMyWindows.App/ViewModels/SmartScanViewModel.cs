@@ -15,7 +15,6 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
     private readonly IAutostartService _autostartService;
     private readonly IPerformanceOptimizerService _performanceService;
     private readonly ILargeAndDuplicatesService _largeAndDuplicatesService;
-    private readonly IGmailCleanerService _gmailCleanerService;
     private readonly NavigationService _navigationService;
     private readonly DialogService _dialogService;
 
@@ -32,7 +31,6 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
         IAutostartService autostartService,
         IPerformanceOptimizerService performanceService,
         ILargeAndDuplicatesService largeAndDuplicatesService,
-        IGmailCleanerService gmailCleanerService,
         NavigationService navigationService,
         DialogService dialogService)
         : base(safetyGuard)
@@ -42,7 +40,6 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
         _autostartService = autostartService;
         _performanceService = performanceService;
         _largeAndDuplicatesService = largeAndDuplicatesService;
-        _gmailCleanerService = gmailCleanerService;
         _navigationService = navigationService;
         _dialogService = dialogService;
     }
@@ -150,7 +147,7 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
     [ObservableProperty]
     private string _startupSubLabel = "to optimize";
 
-    // My Clutter & Gmail Card Properties
+    // My Clutter & Duplicates Card Properties
     [ObservableProperty]
     private int _clutterCount;
 
@@ -164,7 +161,7 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
     private string _clutterHeadline = "0 large files";
 
     [ObservableProperty]
-    private string _clutterSubLabel = "duplicates & promo mail";
+    private string _clutterSubLabel = "Large files & duplicates";
 
     public string CleanAndReviewLabel => IsDryRun ? "Simulate Run (Dry-Run)" : "Run Selected Tasks";
 
@@ -258,10 +255,10 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
             StartupHeadline = enabledStartups == 1 ? "1 startup app" : $"{enabledStartups} startup apps";
             StartupScanStatus = $"{enabledStartups} enabled";
 
-            // Stage 5: My Clutter & Gmail (fast Downloads large-file check + Gmail sign-in status)
+            // Stage 5: My Clutter & Duplicates (fast Downloads large-file check)
             ct.ThrowIfCancellationRequested();
-            ActiveScanStageTitle = "Checking Downloads clutter & Gmail...";
-            StatusMessage = "Scanning Downloads for large files (>= 50 MB) and checking Gmail status...";
+            ActiveScanStageTitle = "Checking Downloads clutter & duplicates...";
+            StatusMessage = "Scanning Downloads for large files (>= 50 MB) and duplicate clutter...";
             ClutterScanStatus = "Scanning...";
             ProgressPercent = 90;
             var clutter = await ScanQuickClutterAsync(ct);
@@ -483,12 +480,9 @@ public sealed partial class SmartScanViewModel : PageViewModelBase
         ClutterBytes = _clutterItems.Sum(i => i.SizeBytes);
         ClutterFormattedSize = ByteSize.Format(ClutterBytes);
         ClutterHeadline = ClutterCount == 1 ? "1 large file" : $"{ClutterCount} large files";
-        string gmailNote = _gmailCleanerService.IsSignedIn
-            ? $"Gmail ready ({_gmailCleanerService.AccountEmail})"
-            : "duplicates & promo mail";
         ClutterSubLabel = ClutterCount > 0
-            ? $"{ClutterFormattedSize} in Downloads | {gmailNote}"
-            : gmailNote;
+            ? $"{ClutterFormattedSize} in Downloads | Large files & duplicates"
+            : "Large files & duplicates";
 
         if (_healthSnapshot is not null)
         {

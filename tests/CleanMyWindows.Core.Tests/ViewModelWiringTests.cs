@@ -1,7 +1,6 @@
 using CleanMyWindows.Core.Contracts;
 using CleanMyWindows.Core.Safety;
 using CleanMyWindows.Core.Utilities;
-using CleanMyWindows.Gmail;
 using CleanMyWindows.Platform.Autostart;
 using CleanMyWindows.Platform.Cleaners;
 using CleanMyWindows.Platform.ContextMenu;
@@ -38,7 +37,7 @@ public sealed class ViewModelWiringTests : IDisposable
     }
 
     [Fact]
-    public void AllPlatformAndGmailServices_ConstructCleanly_WithDryRunSafetyGuardAndDpapiSecretStore()
+    public void AllPlatformServices_ConstructCleanly_WithDryRunSafetyGuardAndDpapiSecretStore()
     {
         var safetyGuard = new SafetyGuard(_paths) { IsDryRun = true };
         var secretStore = new DpapiSecretStore(_paths);
@@ -55,7 +54,6 @@ public sealed class ViewModelWiringTests : IDisposable
         IContextMenuService contextMenu = new ContextMenuService(safetyGuard);
         IPersistenceDetectorService persistenceDetector = new PersistenceDetectorService(safetyGuard);
         IPerformanceOptimizerService performanceOptimizer = new PerformanceOptimizerService(safetyGuard);
-        IGmailCleanerService gmailCleaner = new GmailCleanerService(safetyGuard, secretStore);
 
         object[] services =
         {
@@ -69,10 +67,9 @@ public sealed class ViewModelWiringTests : IDisposable
             contextMenu,
             persistenceDetector,
             performanceOptimizer,
-            gmailCleaner,
         };
 
-        Assert.Equal(11, services.Length);
+        Assert.Equal(10, services.Length);
         Assert.All(services, Assert.NotNull);
     }
 }

@@ -50,7 +50,7 @@
                             FontSize="11"
                             FontWeight="SemiBold"
                             Foreground="{ThemeResource CmwVersionPillForegroundBrush}"
-                            Text="v1.1.0" />
+                            Text="v1.2.0" />
                     </Border>
                 </StackPanel>
             </Grid>
@@ -175,7 +175,7 @@
                 </NavigationViewItem>
                 <NavigationViewItem Content="Storage Map" Tag="storage-tree">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xEDA2;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_storage.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="App Uninstaller" Tag="app-uninstaller">
@@ -201,30 +201,22 @@
                 </NavigationViewItem>
                 <NavigationViewItem Content="Startup Programs" Tag="autostart">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE7E8;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_startup.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="Tasks &amp; Services" Tag="tasks-services">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE912;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_tasks.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="Context Menu" Tag="context-menu">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE8AC;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_context.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
                 <NavigationViewItem Content="Persistence Audit" Tag="persistence">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE72E;" />
-                    </NavigationViewItem.Icon>
-                </NavigationViewItem>
-
-                <NavigationViewItemHeader Content="Cloud" />
-
-                <NavigationViewItem Content="Gmail Cleaner" Tag="gmail-cleaner">
-                    <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE715;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_persistence.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.MenuItems>
@@ -232,7 +224,7 @@
             <NavigationView.FooterMenuItems>
                 <NavigationViewItem Content="History &amp; Settings" Tag="history-settings">
                     <NavigationViewItem.Icon>
-                        <FontIcon FontFamily="Segoe Fluent Icons" Glyph="&#xE713;" />
+                        <ImageIcon Source="ms-appx:///Assets/icon_settings.png" />
                     </NavigationViewItem.Icon>
                 </NavigationViewItem>
             </NavigationView.FooterMenuItems>

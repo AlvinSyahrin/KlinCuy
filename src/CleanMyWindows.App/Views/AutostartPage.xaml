@@ -74,6 +74,7 @@
                 ActionLabel="Scan startup entries"
                 Description="Inspects Run/RunOnce registry keys, Startup folders, and logon scheduled tasks."
                 IconGlyph="&#xE7E8;"
+                IconSource="ms-appx:///Assets/icon_startup.png"
                 Title="Startup list not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

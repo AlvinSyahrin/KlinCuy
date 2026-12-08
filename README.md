@@ -1,12 +1,12 @@
 # KlinCuy
 
-**KlinCuy** is a free, open-source Windows 10/11 cleaner, optimizer, and Gmail declutter tool built with WinUI 3. Every destructive action goes through one safety layer: Recycle Bin instead of permanent delete, quarantine with restore, `.reg` registry backup before edits, and a Dry-Run mode that shows what would happen without touching anything.
+**KlinCuy** is a free, open-source Windows 10/11 cleaner and optimizer built with WinUI 3. Every destructive action goes through one safety layer: Recycle Bin instead of permanent delete, quarantine with restore, `.reg` registry backup before edits, and a Dry-Run mode that shows what would happen without touching anything.
 
-**KlinCuy** adalah aplikasi pembersih, pengoptimal, dan perapi Gmail gratis dan open-source untuk Windows 10/11 berbasis WinUI 3. Semua aksi yang menghapus atau mengubah sistem melewati satu lapisan pengaman: file dibuang ke Recycle Bin (bukan dihapus permanen), file mencurigakan masuk karantina dan bisa dipulihkan, registry dicadangkan ke `.reg` sebelum diubah, dan mode Dry-Run aktif secara bawaan agar Anda bisa melihat hasil tanpa mengubah apa pun.
+**KlinCuy** adalah aplikasi pembersih dan pengoptimal gratis serta open-source untuk Windows 10/11 berbasis WinUI 3. Semua aksi yang menghapus atau mengubah sistem melewati satu lapisan pengaman: file dibuang ke Recycle Bin (bukan dihapus permanen), file mencurigakan masuk karantina dan bisa dipulihkan, registry dicadangkan ke `.reg` sebelum diubah, dan mode Dry-Run aktif secara bawaan agar Anda bisa melihat hasil tanpa mengubah apa pun.
 
 ---
 
-## Features / Fitur (12 Modul)
+## Features / Fitur (11 Modul)
 
 | # | Module | English | Bahasa Indonesia |
 | --- | --- | --- | --- |
@@ -21,19 +21,18 @@
 | 9 | **Context Menu** | Clean up right-click shell verbs and handlers with `.reg` backup | Rapikan menu klik kanan (shell verbs & handlers) dengan cadangan `.reg` |
 | 10 | **Persistence Detector** | Audit suspicious autorun locations (Winlogon, IFEO, WMI, and more) | Deteksi lokasi autorun mencurigakan (Winlogon, IFEO, WMI, dan lainnya) |
 | 11 | **Performance & Lag Optimizer** | Trim standby RAM working sets, switch power plan, toggle Game Mode & Visual FX, and pause safe background hogs | Kurangi pemakaian RAM berlebih, atur power plan, aktifkan Game Mode & Visual FX, serta hentikan sementara proses latar belakang yang aman |
-| 12 | **Gmail Cleaner** | Move Promotions, Social, Updates, Forums, Spam, and large attachments to Gmail Trash | Pindahkan email Promotions, Social, Updates, Forums, Spam, dan lampiran besar ke Trash Gmail |
 
-Every item carries a risk label: **Safe**, **Caution**, or **Critical**. Labels always use an icon and text, never color alone. You can also manage **History & Settings** (Light/Dark/System theme, Indonesian/English language, Quarantine Vault restore, and `.reg` Backup restore).
+Every item carries a risk label: **Safe**, **Caution**, or **Critical**. Labels always use an icon and text, never color alone. You can also manage **History & Settings** (Light/Dark/System theme, Indonesian/English language, in-app updates with release notes, Quarantine Vault restore, and `.reg` Backup restore).
 
-Setiap item punya label risiko: **Safe** (aman), **Caution** (hati-hati), atau **Critical** (kritis). Label selalu memakai ikon dan teks, tidak hanya warna. Anda juga bisa mengatur **History & Settings** (tema Light/Dark/System, bahasa Indonesia/English, pemulihan Karantina, dan pemulihan cadangan `.reg`).
+Setiap item punya label risiko: **Safe** (aman), **Caution** (hati-hati), atau **Critical** (kritis). Label selalu memakai ikon dan teks, tidak hanya warna. Anda juga bisa mengatur **History & Settings** (tema Light/Dark/System, bahasa Indonesia/English, pembaruan aplikasi beserta catatan rilis, pemulihan Karantina, dan pemulihan cadangan `.reg`).
 
 ---
 
 ## Dry-Run Mode & Safety / Mode Dry-Run & Keamanan
 
-**English.** Dry-Run is **ON by default**. While it is on, KlinCuy scans and reports what it *would* delete, quarantine, tweak, or move to Trash, without modifying any file, registry key, process, service, or email. Turn Dry-Run off from the toggle in the header when you are ready to apply changes.
+**English.** Dry-Run is **ON by default**. While it is on, KlinCuy scans and reports what it *would* delete, quarantine, or tweak, without modifying any file, registry key, process, or service. Turn Dry-Run off from the toggle in the header when you are ready to apply changes.
 
-**Bahasa Indonesia.** Mode Dry-Run **AKTIF secara bawaan**. Selama aktif, KlinCuy hanya memindai dan melaporkan apa yang *akan* dihapus, dikarantina, dioptimalkan, atau dipindahkan ke Trash, tanpa menyentuh file, registry, proses, service, atau email Anda. Matikan tombol Dry-Run di bagian atas aplikasi jika Anda sudah siap menjalankan perubahan.
+**Bahasa Indonesia.** Mode Dry-Run **AKTIF secara bawaan**. Selama aktif, KlinCuy hanya memindai dan melaporkan apa yang *akan* dihapus, dikarantina, atau dioptimalkan, tanpa menyentuh file, registry, proses, atau service Anda. Matikan tombol Dry-Run di bagian atas aplikasi jika Anda sudah siap menjalankan perubahan.
 
 Where KlinCuy stores safety data / Lokasi data pengaman KlinCuy:
 
@@ -41,7 +40,7 @@ Where KlinCuy stores safety data / Lokasi data pengaman KlinCuy:
 | --- | --- |
 | `%LocalAppData%\CleanMyWindows\Quarantine\` | Quarantined files + JSON metadata / File karantina + metadata JSON |
 | `%LocalAppData%\CleanMyWindows\Backups\` | Registry `.reg` exports / Cadangan registry `.reg` |
-| `%LocalAppData%\CleanMyWindows\Secrets\` | DPAPI-encrypted secrets (Gmail OAuth client, VirusTotal key) / Rahasia terenkripsi DPAPI |
+| `%LocalAppData%\CleanMyWindows\Secrets\` | DPAPI-encrypted secrets (VirusTotal API key) / Kunci API terenkripsi DPAPI |
 
 ---
 
@@ -73,49 +72,12 @@ dotnet publish src/CleanMyWindows.App/CleanMyWindows.App.csproj -c Release -r wi
 
 ---
 
-## Gmail Cleaner Setup (5 Steps) / Pengaturan Gmail Cleaner (5 Langkah)
-
-The Gmail Cleaner uses your own Google Cloud OAuth client, so your email never passes through anyone else's server. You only need to do this once.
-
-Gmail Cleaner memakai OAuth client Google Cloud milik Anda sendiri, jadi email Anda tidak pernah lewat server pihak lain. Pengaturan ini cukup dilakukan sekali saja.
-
-1. **Create a project / Buat project.**
-   Open [Google Cloud Console](https://console.cloud.google.com/), click the project picker at the top, then **New Project**. Name it `KlinCuy` and click **Create**.
-   Buka [Google Cloud Console](https://console.cloud.google.com/), klik pemilih project di bagian atas, lalu **New Project**. Beri nama `KlinCuy` dan klik **Create**.
-
-2. **Enable the Gmail API / Aktifkan Gmail API.**
-   Go to **APIs & Services > Library**, search for **Gmail API**, and click **Enable**.
-   Buka **APIs & Services > Library**, cari **Gmail API**, lalu klik **Enable**.
-
-3. **Configure the consent screen / Atur consent screen.**
-   Go to **APIs & Services > OAuth consent screen**. Choose **External**, fill in the app name (`KlinCuy`) and your email, and save. Under **Test users**, add your own Gmail address.
-   Buka **APIs & Services > OAuth consent screen**. Pilih **External**, isi nama aplikasi (`KlinCuy`) dan email Anda, lalu simpan. Di bagian **Test users**, tambahkan alamat Gmail Anda sendiri.
-
-4. **Create a Desktop OAuth client / Buat OAuth client Desktop.**
-   Go to **APIs & Services > Credentials > Create Credentials > OAuth client ID**. Choose **Desktop app** as the application type, then click **Create** and **Download JSON**.
-   Buka **APIs & Services > Credentials > Create Credentials > OAuth client ID**. Pilih tipe **Desktop app**, klik **Create**, lalu **Download JSON**.
-
-5. **Import it into KlinCuy / Impor ke KlinCuy.**
-   Open **Gmail Cleaner** in KlinCuy, click **Import client JSON**, and pick the downloaded file. KlinCuy encrypts it locally with Windows DPAPI, so you can delete the downloaded JSON file afterwards. Click **Sign in** and approve access in your browser.
-   Buka **Gmail Cleaner** di KlinCuy, klik **Import client JSON**, lalu pilih file yang tadi diunduh. KlinCuy mengenkripsinya secara lokal dengan Windows DPAPI, jadi file unduhan boleh dihapus setelahnya. Klik **Sign in** dan setujui akses di browser.
-
-> Emails are moved to Gmail Trash, not deleted permanently. Gmail empties Trash after 30 days, so you can still recover anything during that time.
->
-> Email dipindahkan ke Trash Gmail, bukan dihapus permanen. Gmail mengosongkan Trash setelah 30 hari, jadi Anda masih bisa memulihkannya dalam rentang waktu itu.
-
-Never commit `client_secret.json` to Git. It is already listed in `.gitignore`.
-
-Jangan pernah commit `client_secret.json` ke Git. File tersebut sudah ada di `.gitignore`.
-
----
-
 ## Project Layout / Struktur Project
 
 ```text
 src/
   CleanMyWindows.Core/       Models, safety layer (Dry-Run, Recycle Bin, quarantine, backups, DPAPI), service contracts
   CleanMyWindows.Platform/   Windows implementations (cleaners, security, uninstaller, storage, autostart, performance, persistence)
-  CleanMyWindows.Gmail/      Gmail API query builder & OAuth cleaner implementation
   CleanMyWindows.App/        WinUI 3 desktop app (KlinCuy)
 tests/
   CleanMyWindows.Core.Tests/ xUnit unit & wiring tests

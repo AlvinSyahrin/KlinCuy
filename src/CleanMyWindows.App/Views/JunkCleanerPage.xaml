@@ -103,6 +103,7 @@
                 ActionLabel="Scan junk now"
                 Description="Checks 28+ app and system cache categories including browsers, Windows Update leftovers, crash dumps, and developer caches."
                 IconGlyph="&#xE74D;"
+                IconSource="ms-appx:///Assets/icon_cleanup.png"
                 Title="Ready to scan for junk files"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

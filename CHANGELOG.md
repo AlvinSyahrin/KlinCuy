@@ -2,6 +2,20 @@
 
 All notable changes to **KlinCuy** are documented in this file.
 
+## [1.2.0] - 2026-12-08
+
+### Unified UI & 3D Icons Across All 11 Pages
+- Added 6 custom 3D PNG emblems (`icon_storage.png`, `icon_startup.png`, `icon_tasks.png`, `icon_context.png`, `icon_persistence.png`, `icon_settings.png`) so all 12 sidebar navigation items and every feature page `EmptyStateCard` render consistent 3D icons instead of wireframe `FontIcon` glyphs.
+- Unified primary CTA buttons (`CmwPrimaryButtonStyle`, WCAG AA Azure-Cyan gradient with `#FFFFFF` text) and frosted glass card surfaces (`CmwGlassCardBrush` and `CmwGlassCardBorderBrush`) across all 11 pages in both Ocean Dark and Frost Light themes.
+- Updated `EmptyStateCard` with `IconSource` support and a soft frosted halo matching the Smart Scan hero card.
+
+### Release Notes Under Check for Updates
+- Added an always-visible release notes panel directly below **Check for Updates** in **History & Settings** (`ReleaseNotesDisplay`), showing remote GitHub release notes when a newer release is available or the current `v1.2.0` summary when up to date.
+
+### Removed Gmail Cleaner
+- Removed the `CleanMyWindows.Gmail` module, `GmailCleanerPage`, and Google Cloud OAuth Desktop integration to keep KlinCuy focused strictly on local Windows maintenance.
+- Updated the fifth Smart Scan card from `My Clutter & Gmail` to `My Clutter & Duplicates` (`Large files & duplicates`).
+
 ## [1.1.1] - 2026-12-01
 
 ### Hotfix

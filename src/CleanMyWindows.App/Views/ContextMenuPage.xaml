@@ -74,6 +74,7 @@
                 ActionLabel="Scan context menu entries"
                 Description="Inspects shell verbs and ContextMenuHandlers across HKCR, HKCU, and HKLM."
                 IconGlyph="&#xE8AC;"
+                IconSource="ms-appx:///Assets/icon_context.png"
                 Title="Context menu list not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

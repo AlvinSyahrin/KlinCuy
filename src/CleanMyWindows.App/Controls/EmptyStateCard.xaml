@@ -4,12 +4,44 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     IsTabStop="False">
-    <Border Style="{StaticResource CmwCardStyle}" Padding="32">
+    <Border
+        Padding="32"
+        Background="{ThemeResource CmwGlassCardBrush}"
+        BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+        BorderThickness="1"
+        CornerRadius="16">
         <StackPanel
             MaxWidth="460"
             HorizontalAlignment="Center"
-            Spacing="12">
+            Spacing="14">
+            <Grid
+                x:Name="IconHaloHost"
+                Width="92"
+                Height="92"
+                HorizontalAlignment="Center"
+                Visibility="Collapsed">
+                <Ellipse
+                    Width="92"
+                    Height="92"
+                    Fill="{ThemeResource CmwHeroHaloBrush}" />
+                <Border
+                    Width="68"
+                    Height="68"
+                    HorizontalAlignment="Center"
+                    VerticalAlignment="Center"
+                    Background="{ThemeResource CmwGlassCardBrush}"
+                    BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                    BorderThickness="1"
+                    CornerRadius="34">
+                    <Image
+                        Width="48"
+                        Height="48"
+                        Source="{x:Bind IconSource, Mode=OneWay}"
+                        Stretch="Uniform" />
+                </Border>
+            </Grid>
             <FontIcon
+                x:Name="FallbackGlyphIcon"
                 HorizontalAlignment="Center"
                 FontFamily="Segoe Fluent Icons"
                 FontSize="36"

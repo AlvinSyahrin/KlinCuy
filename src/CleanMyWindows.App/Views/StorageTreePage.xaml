@@ -65,6 +65,7 @@
                 ActionLabel="Analyze drive"
                 Description="Builds a visual size map of folders and files so you can spot what takes up space."
                 IconGlyph="&#xEDA2;"
+                IconSource="ms-appx:///Assets/icon_storage.png"
                 Title="Choose a drive or folder to analyze"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

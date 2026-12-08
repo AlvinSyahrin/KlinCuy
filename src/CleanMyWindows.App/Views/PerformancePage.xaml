@@ -267,6 +267,7 @@
                 ActionLabel="Inspect system performance"
                 Description="Measures total CPU, physical memory, C: drive space, active power plan, and heavy or unresponsive apps without changing anything automatically."
                 IconGlyph="&#xE9D9;"
+                IconSource="ms-appx:///Assets/icon_performance.png"
                 Title="Performance snapshot not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

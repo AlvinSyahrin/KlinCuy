@@ -8,12 +8,12 @@ namespace CleanMyWindows.Core.Safety;
 /// Rules for module authors:
 /// 1. Never call File.Delete / Directory.Delete directly. Use <see cref="DeleteFileSafelyAsync"/>.
 /// 2. Before changing a registry key, call <see cref="BackupRegistryKeyAsync"/>.
-/// 3. For any other mutation (service start mode, task enable, uninstall, Gmail trash) check
+/// 3. For any other mutation (service start mode, task enable, uninstall) check
 ///    <see cref="IsDryRun"/> first and return a simulated <see cref="CleanResult"/> when it is true.
 /// </summary>
 public interface ISafetyGuard : INotifyPropertyChanged
 {
-    /// <summary>Global Dry-Run switch. When true nothing on disk, registry, services, or Gmail is changed.</summary>
+    /// <summary>Global Dry-Run switch. When true nothing on disk, registry, or services is changed.</summary>
     bool IsDryRun { get; set; }
 
     /// <summary>Raised when <see cref="IsDryRun"/> changes. Argument is the new value.</summary>

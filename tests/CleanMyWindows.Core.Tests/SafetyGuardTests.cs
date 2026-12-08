@@ -294,17 +294,17 @@ public sealed class SafetyGuardTests : IDisposable
     public async Task DpapiSecretStore_RoundTripsAndEncrypts()
     {
         var store = new DpapiSecretStore(_paths);
-        const string secret = "{\"installed\":{\"client_id\":\"abc\"}}";
+        const string secret = "vt-api-key-sample-12345";
 
-        await store.SaveAsync(SecretNames.GmailClientSecret, secret);
+        await store.SaveAsync(SecretNames.VirusTotalApiKey, secret);
 
-        Assert.True(store.Exists(SecretNames.GmailClientSecret));
-        Assert.Equal(secret, await store.LoadAsync(SecretNames.GmailClientSecret));
-        var raw = File.ReadAllText(Path.Combine(store.Directory, SecretNames.GmailClientSecret + ".bin"));
-        Assert.DoesNotContain("client_id", raw);
+        Assert.True(store.Exists(SecretNames.VirusTotalApiKey));
+        Assert.Equal(secret, await store.LoadAsync(SecretNames.VirusTotalApiKey));
+        var raw = File.ReadAllText(Path.Combine(store.Directory, SecretNames.VirusTotalApiKey + ".bin"));
+        Assert.DoesNotContain("vt-api-key", raw);
 
-        store.Delete(SecretNames.GmailClientSecret);
-        Assert.Null(await store.LoadAsync(SecretNames.GmailClientSecret));
+        store.Delete(SecretNames.VirusTotalApiKey);
+        Assert.Null(await store.LoadAsync(SecretNames.VirusTotalApiKey));
     }
 
     [Fact]

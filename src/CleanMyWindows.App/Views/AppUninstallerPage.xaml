@@ -58,6 +58,7 @@
                 ActionLabel="Load installed apps"
                 Description="Scans 64-bit/32-bit Registry Uninstall entries and Microsoft Store packages."
                 IconGlyph="&#xE74C;"
+                IconSource="ms-appx:///Assets/icon_applications.png"
                 Title="Installed applications not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

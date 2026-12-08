@@ -72,6 +72,7 @@
                 ActionLabel="Scan Tasks &amp; Services"
                 Description="Loads Task Scheduler entries and Windows services with Safe, Caution, and Critical risk badges."
                 IconGlyph="&#xE912;"
+                IconSource="ms-appx:///Assets/icon_tasks.png"
                 Title="Tasks and services not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

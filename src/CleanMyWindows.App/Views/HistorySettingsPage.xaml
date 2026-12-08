@@ -122,15 +122,6 @@
                         Text="{x:Bind ViewModel.UpdateStatusMessage, Mode=OneWay}"
                         TextWrapping="Wrap" />
 
-                    <TextBlock
-                        Foreground="{ThemeResource TextFillColorTertiaryBrush}"
-                        MaxLines="4"
-                        Style="{StaticResource CaptionTextBlockStyle}"
-                        Text="{x:Bind ViewModel.ReleaseNotesPreview, Mode=OneWay}"
-                        TextTrimming="CharacterEllipsis"
-                        TextWrapping="Wrap"
-                        Visibility="{x:Bind ViewModel.ReleaseNotesPreview, Mode=OneWay, Converter={StaticResource StringNotEmptyToVisibilityConverter}}" />
-
                     <ProgressBar
                         AutomationProperties.Name="Checking for updates"
                         IsIndeterminate="True"
@@ -159,6 +150,25 @@
                             Command="{x:Bind ViewModel.OpenGitHubReleasesCommand}"
                             Content="Open GitHub Releases" />
                     </StackPanel>
+
+                    <Border
+                        Padding="14,12"
+                        Background="{ThemeResource CmwGlassCardBrush}"
+                        BorderBrush="{ThemeResource CmwGlassCardBorderBrush}"
+                        BorderThickness="1"
+                        CornerRadius="10">
+                        <StackPanel Spacing="6">
+                            <TextBlock
+                                Style="{StaticResource BodyStrongTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ReleaseNotesTitle, Mode=OneWay}" />
+                            <TextBlock
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                IsTextSelectionEnabled="True"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind ViewModel.ReleaseNotesDisplay, Mode=OneWay}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
             </Border>
 
@@ -202,6 +212,7 @@
                 ActionLabel="Load backups &amp; quarantine"
                 Description="Loads your saved .reg registry backups and quarantined files."
                 IconGlyph="&#xE81C;"
+                IconSource="ms-appx:///Assets/icon_settings.png"
                 Title="History not loaded"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

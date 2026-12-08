@@ -47,6 +47,7 @@
                 ActionLabel="Audit persistence locations"
                 Description="Checks registry and WMI persistence hooks and explains each finding in plain language."
                 IconGlyph="&#xE72E;"
+                IconSource="ms-appx:///Assets/icon_persistence.png"
                 Title="No persistence audit run yet"
                 Visibility="{x:Bind ViewModel.IsEmpty, Mode=OneWay, Converter={StaticResource BoolToVisibilityConverter}}" />
 

@@ -203,11 +203,11 @@
                                     <StackPanel Orientation="Horizontal" Spacing="12">
                                         <Image Width="34" Height="34" Source="ms-appx:///Assets/icon_clutter.png" />
                                         <StackPanel VerticalAlignment="Center" Spacing="2">
-                                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Duplicates" />
                                             <TextBlock
                                                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
                                                 Style="{StaticResource CaptionTextBlockStyle}"
-                                                Text="Large files &amp; promo mail" />
+                                                Text="Large files &amp; duplicates" />
                                         </StackPanel>
                                     </StackPanel>
                                 </Border>
@@ -340,7 +340,7 @@
                                             Text="{x:Bind ViewModel.StartupScanStatus, Mode=OneWay}" />
                                     </Grid>
                                     <Grid Padding="10,7" Background="{ThemeResource CmwGlassCardBrush}" CornerRadius="8">
-                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                        <TextBlock Style="{StaticResource BodyTextBlockStyle}" Text="My Clutter &amp; Duplicates" />
                                         <TextBlock
                                             HorizontalAlignment="Right"
                                             Foreground="{ThemeResource CmwAccentTextBrush}"
@@ -384,7 +384,7 @@
                         </Border>
                     </Grid>
 
-                    <!-- Bottom Row: Applications & Startup | My Clutter & Gmail -->
+                    <!-- Bottom Row: Applications & Startup | My Clutter & Duplicates -->
                     <Grid ColumnSpacing="16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*" />
@@ -439,7 +439,7 @@
                                     Opacity="0.88"
                                     Source="ms-appx:///Assets/icon_clutter.png" />
                                 <StackPanel VerticalAlignment="Bottom" Spacing="4">
-                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                    <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Duplicates" />
                                     <TextBlock
                                         Style="{StaticResource SubtitleTextBlockStyle}"
                                         Text="{x:Bind ViewModel.ClutterHeadline, Mode=OneWay}" />
@@ -766,7 +766,7 @@
                             </Grid>
                         </Border>
 
-                        <!-- Card 5: My Clutter & Gmail -->
+                        <!-- Card 5: My Clutter & Duplicates -->
                         <Border
                             x:Name="ClutterCard"
                             Grid.Column="1"
@@ -795,9 +795,9 @@
                                     <CheckBox
                                         Grid.Row="0"
                                         MinWidth="0"
-                                        AutomationProperties.Name="Include My Clutter and Gmail in Smart Care run"
+                                        AutomationProperties.Name="Include My Clutter and Duplicates in Smart Care run"
                                         IsChecked="{x:Bind ViewModel.IncludeClutter, Mode=TwoWay}">
-                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Gmail" />
+                                        <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="My Clutter &amp; Duplicates" />
                                     </CheckBox>
 
                                     <StackPanel Grid.Row="1" VerticalAlignment="Center" Margin="0,12,72,12" Spacing="4">
@@ -818,7 +818,7 @@
                                         HorizontalAlignment="Left"
                                         MinHeight="34"
                                         Padding="14,6"
-                                        AutomationProperties.Name="Review My Clutter and Gmail"
+                                        AutomationProperties.Name="Review My Clutter and Duplicates"
                                         Command="{x:Bind ViewModel.ReviewClutterCommand}"
                                         Content="Review" />
                                 </Grid>

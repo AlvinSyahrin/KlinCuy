@@ -21,7 +21,6 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CleanMyWindows.Core\CleanMyWindows.Core.csproj" />
     <ProjectReference Include="..\..\src\CleanMyWindows.Platform\CleanMyWindows.Platform.csproj" />
-    <ProjectReference Include="..\..\src\CleanMyWindows.Gmail\CleanMyWindows.Gmail.csproj" />
   </ItemGroup>
 
 </Project>

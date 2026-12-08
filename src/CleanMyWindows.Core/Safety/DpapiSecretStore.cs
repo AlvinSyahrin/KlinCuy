@@ -7,12 +7,6 @@ namespace CleanMyWindows.Core.Safety;
 /// <summary>Well-known secret names.</summary>
 public static class SecretNames
 {
-    /// <summary>The Google OAuth Desktop client JSON the user downloaded from Cloud Console.</summary>
-    public const string GmailClientSecret = "gmail-client-secret";
-
-    /// <summary>Prefix for Google OAuth token entries (refresh tokens) written by the Gmail module's IDataStore.</summary>
-    public const string GmailTokenPrefix = "gmail-token-";
-
     public const string VirusTotalApiKey = "virustotal-api-key";
 }
 
